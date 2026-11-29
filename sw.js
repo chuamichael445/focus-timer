@@ -1,5 +1,5 @@
 // Offline support: network-first for the page (so updates arrive), cache-first for static files.
-const CACHE = 'focus-v1';
+const CACHE = 'focus-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -9,7 +9,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('focus-v') && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -17,6 +17,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  // The Mac app in /mac/ has its own service worker and cache.
+  if (new URL(req.url).pathname.includes('/mac/')) return;
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req)
