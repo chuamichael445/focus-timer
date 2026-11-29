@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Focus">
+<meta name="theme-color" content="#0c0e11">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Focus Timer</title>
+<style>
+/* VOICE: quiet, no-nonsense study instrument
+   IDEA: a dark desk dial; once a session starts, the dial is the only thing on screen
+   PICTURE: big progress ring with the countdown, goal pinned above
+   COLOUR and TYPE: near-black, ice-blue focus, sand breaks; native iPhone system type
+   LAYOUT: one column; running session is a full-screen locked layer */
+:root{color-scheme:dark;--bg:#0c0e11;--card:#15181d;--line:#242932;--ink:#e9edf2;--mute:#8b94a1;--focus:#7cc4ff;--brk:#d9c3a0;--bad:#ff8f8f;
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto;padding:calc(var(--st) + 18px) 18px calc(var(--sb) + 40px)}
+h1{font:700 28px/1.1 -apple-system,"SF Pro Display",system-ui,sans-serif;margin:6px 0 18px;letter-spacing:-.02em}
+h2{font-size:18px;font-weight:650;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.l{display:block;font-size:14px;color:var(--mute);margin:0 0 8px}
+.field{margin-bottom:18px}.field:last-child{margin-bottom:0}
+input[type=text],input[type=number],select{width:100%;font:16px inherit;font-family:inherit;color:var(--ink);background:#0f1216;border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;-webkit-appearance:none;appearance:none}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 15px inherit;font-family:inherit;color:var(--ink);background:#0f1216;border:1px solid var(--line);border-radius:999px;padding:0 16px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--focus);color:#06121c;border-color:var(--focus)}
+.chips input{width:88px;min-height:44px;padding:8px 12px;border-radius:999px}
+.btn{width:100%;font:600 17px inherit;font-family:inherit;border:0;border-radius:14px;min-height:56px;cursor:pointer;background:var(--focus);color:#06121c;-webkit-user-select:none;user-select:none}
+.btn.ghost{background:#1c2027;color:var(--ink);border:1px solid var(--line)}
+.btn.warn{background:#2a1b1d;color:#ffb4b4;border:1px solid #4a2a2e}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.toggle input{width:26px;height:26px;accent-color:var(--focus)}
+.snd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+input[type=range]{width:100%;accent-color:var(--focus);min-height:44px}
+details{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+ol{padding-left:20px;margin:8px 0 0;color:#c9d0d9;font-size:15px}ol li{margin-bottom:6px}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.install{border-color:#2f3b52;background:#121a26}
+/* locked session layer */
+#run{position:fixed;inset:0;z-index:5;background:var(--bg);display:flex;flex-direction:column;padding:calc(var(--st) + 16px) 18px calc(var(--sb) + 18px);-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.lockbar{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);margin-bottom:12px}
+.lockbar b{color:var(--ink);font-weight:600}
+.goal{font-size:13px;color:var(--mute)}
+.goaltxt{font-size:21px;font-weight:650;line-height:1.25;text-wrap:balance;overflow-wrap:anywhere}
+.center{flex:1;display:flex;flex-direction:column;justify-content:center}
+.dial{position:relative;width:min(76vw,46vh,340px);aspect-ratio:1;margin:8px auto}
+.dial svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.dial .in{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.phase{font-size:15px;font-weight:650;color:var(--focus)}
+body.onbreak .phase{color:var(--brk)}
+.time{font-size:clamp(54px,17vw,80px);font-weight:500;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em;margin:6px 0}
+.sub{font-size:14px;color:var(--mute);white-space:nowrap}
+#arc{transition:stroke-dashoffset .4s linear}
+.meta{display:flex;justify-content:center;gap:6px 18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:6px 0 16px}
+.meta b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctrl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ctrl .wide{grid-column:1/-1}
+.mini{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.stat{background:#0f1216;border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat .n{font-size:26px;font-weight:650;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat .k{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.25}
+.bars{display:grid;gap:7px;margin-bottom:16px}
+.bar{display:grid;grid-template-columns:44px minmax(0,1fr) 58px;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
+.bar .t{height:12px;background:#0f1216;border-radius:6px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--focus);border-radius:6px}
+.bar .v{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.list li span:first-child{overflow-wrap:anywhere}.list li span:last-child{color:var(--mute);white-space:nowrap}
+.empty{color:var(--mute)}
+/* sheets */
+.sheet{position:fixed;inset:0;z-index:8;background:#000c;display:flex;align-items:flex-end;justify-content:center;padding:18px 14px calc(var(--sb) + 14px)}
+.sheet .box{width:min(100%,520px);background:#161a20;border:1px solid var(--line);border-radius:22px;padding:22px 18px 18px}
+.sheet h3{font-size:22px;margin:0 0 8px;font-weight:700;letter-spacing:-.01em}
+.sheet p{margin:0 0 18px;color:#c9d0d9}
+.sheet .btn+.btn{margin-top:10px}
+.hold{position:relative;overflow:hidden}
+.hold i{position:absolute;inset:0;width:0;background:#5a2a30}
+.hold span{position:relative}
+.big{font-size:44px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--bad);margin:2px 0 6px}
+.toast{position:fixed;left:50%;top:calc(var(--st) + 12px);transform:translate(-50%,-160%);width:min(92vw,520px);background:#1b2230;border:1px solid #2f3b52;color:var(--ink);border-radius:16px;padding:15px 18px;font-weight:600;font-size:17px;line-height:1.35;box-shadow:0 12px 40px #0009;transition:transform .35s ease;z-index:9}
+.toast.show{transform:translate(-50%,0)}
+.toast small{display:block;font-weight:400;font-size:13px;color:var(--mute);margin-top:4px}
+@media (prefers-reduced-motion:reduce){#arc,.toast{transition:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="home">
+<h1>Focus</h1>
+
+<div class="card install" id="installCard" hidden>
+  <h2>Install on your iPhone</h2>
+  <ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button, then <b>Add to Home Screen</b>.</li><li>Open Focus from your home screen. It runs full screen and works offline.</li></ol>
+</div>
+
+<section class="card">
+  <div class="field">
+    <label class="l" for="goal">What are you working on?</label>
+    <input id="goal" type="text" maxlength="90" placeholder="SIE practice exam, chapter 6" autocomplete="off">
+  </div>
+  <div class="field">
+    <span class="l">Total session length</span>
+    <div class="chips" id="durChips">
+      <button class="chip" data-v="30">30 min</button><button class="chip" data-v="60">1 hr</button><button class="chip" data-v="90">1.5 hr</button><button class="chip" data-v="120">2 hr</button>
+      <input id="durCustom" type="number" inputmode="numeric" min="5" max="480" placeholder="min" aria-label="Custom minutes">
+    </div>
+  </div>
+  <div class="field">
+    <span class="l">Pomodoro rounds</span>
+    <div class="chips" id="pomoChips"><button class="chip" data-v="25">25 / 5</button><button class="chip" data-v="50">50 / 10</button><button class="chip" data-v="0">Off, one block</button></div>
+  </div>
+  <div class="field">
+    <span class="l">Focus reminder every</span>
+    <div class="chips" id="remChips"><button class="chip" data-v="5">5 min</button><button class="chip" data-v="10">10 min</button><button class="chip" data-v="15">15 min</button><button class="chip" data-v="0">Off</button></div>
+  </div>
+  <div class="field snd">
+    <div><label class="l" for="sound">Ambient sound</label><select id="sound"><option value="off">Off</option><option value="brown">Brown noise</option><option value="rain">Rain</option></select></div>
+    <div><label class="l" for="vol">Volume</label><input id="vol" type="range" min="0" max="1" step="0.05" value="0.5"></div>
+  </div>
+  <div class="field">
+    <label class="toggle"><span>Notify me if I leave the app<br><span class="note" style="margin:0">Asks for notification permission once</span></span><input id="nudge" type="checkbox"></label>
+  </div>
+  <details>
+    <summary>Hard lock with Guided Access</summary>
+    <ol>
+      <li>Settings → Accessibility → <b>Guided Access</b> → turn on, then set a passcode you won't type on impulse.</li>
+      <li>In Guided Access, turn on <b>Accessibility Shortcut</b>.</li>
+      <li>Start a session here, then <b>triple-click the side button</b> → Start. Your phone is now locked to Focus.</li>
+      <li>Optional: in that screen tap <b>Options → Time Limit</b> and set it to your session length.</li>
+      <li>To get out: triple-click, enter the passcode, tap End.</li>
+    </ol>
+  </details>
+</section>
+<button class="btn" id="startBtn">Start session</button>
+<p class="note">Once you start, the session locks full screen. The only way out is <b>Exit</b>, which asks if you're sure. Leaving the app counts as a break-out.</p>
+
+<section class="card" style="margin-top:22px">
+  <h2>Your progress</h2>
+  <div class="stats">
+    <div class="stat"><div class="n" id="todayN">0m</div><div class="k">Focused today</div></div>
+    <div class="stat"><div class="n" id="streakN">0</div><div class="k">Day streak</div></div>
+    <div class="stat"><div class="n" id="boN">0</div><div class="k">Break-outs, 7 days</div></div>
+  </div>
+  <div class="bars" id="bars"></div>
+  <ul class="list" id="recent"></ul>
+  <p class="note">Saved on this phone only.</p>
+</section>
+</main>
+
+<section id="run" hidden aria-label="Focus session">
+  <div class="lockbar"><span>🔒 Locked in</span><span>Break-outs <b id="boLive">0</b></span></div>
+  <div class="goal">Working on</div>
+  <div class="goaltxt" id="goalShow"></div>
+  <div class="center">
+    <div class="dial">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <circle cx="100" cy="100" r="90" fill="none" stroke="#1b1f26" stroke-width="10"/>
+        <circle id="arc" cx="100" cy="100" r="90" fill="none" stroke="var(--focus)" stroke-width="10" stroke-linecap="round" stroke-dasharray="565.49" stroke-dashoffset="565.49"/>
+      </svg>
+      <div class="in"><div class="phase" id="phaseLbl">Focus</div><div class="time" id="timeLbl" role="timer">25:00</div><div class="sub" id="nextLbl"></div></div>
+    </div>
+    <div class="meta"><span>Round <b id="roundLbl">1/1</b></span><span>Session left <b id="sessLbl">0:00</b></span><span>Focused <b id="focLbl">0m</b></span></div>
+  </div>
+  <div class="ctrl">
+    <button class="btn ghost" id="pauseBtn">Pause</button>
+    <button class="btn warn" id="exitBtn">Exit</button>
+    <button class="btn ghost wide" id="skipBtn" hidden>Skip break</button>
+  </div>
+  <div class="mini">
+    <select id="sound2" aria-label="Ambient sound"><option value="off">Sound off</option><option value="brown">Brown noise</option><option value="rain">Rain</option></select>
+    <input id="vol2" type="range" min="0" max="1" step="0.05" value="0.5" aria-label="Volume">
+  </div>
+</section>
+
+<div class="sheet" id="exitSheet" hidden role="dialog" aria-modal="true" aria-labelledby="exitH">
+  <div class="box">
+    <h3 id="exitH">End this session?</h3>
+    <p id="exitP"></p>
+    <button class="btn" id="keepBtn">Keep studying</button>
+    <button class="btn warn hold" id="holdBtn"><i id="holdFill"></i><span id="holdTxt">Hold 3 seconds to end</span></button>
+  </div>
+</div>
+
+<div class="sheet" id="awaySheet" hidden role="dialog" aria-modal="true" aria-labelledby="awayH">
+  <div class="box">
+    <h3 id="awayH">You left the app</h3>
+    <div class="big" id="awayT">0:00</div>
+    <p id="awayP"></p>
+    <button class="btn" id="backBtn">Back to work</button>
+  </div>
+</div>
+
+<div class="sheet" id="doneSheet" hidden role="dialog" aria-modal="true" aria-labelledby="doneH">
+  <div class="box">
+    <h3 id="doneH">Session complete</h3>
+    <p id="doneP"></p>
+    <button class="btn" id="doneBtn">Done</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LINES=["Phone down. Eyes on the page.","Still on task? Get back to it.","One more problem before you check anything.","Distraction can wait until the break.","Slow is fine. Stopping isn't.","You chose this block. Finish it.","Drifted? Restart the sentence you were on.","Work the problem, don't reread it.","Sit up, breathe once, keep going.","Future you is grateful for this hour."];
+const cfg=Object.assign({dur:60,pomo:25,rem:10,sound:'off',vol:0.5,goal:'',nudge:false},store.get('sf.cfg',{}));
+const saveCfg=()=>store.set('sf.cfg',cfg);
+const standalone=window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+if(!standalone)$('installCard').hidden=false;
+
+/* setup controls */
+function bindChips(id,key){const box=$(id);const sync=()=>box.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===cfg[key])));
+  box.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cfg[key]=+b.dataset.v;if(key==='dur')$('durCustom').value='';sync();saveCfg()});sync();return sync}
+const syncDur=bindChips('durChips','dur');bindChips('pomoChips','pomo');bindChips('remChips','rem');
+if(![30,60,90,120].includes(cfg.dur))$('durCustom').value=cfg.dur;
+$('durCustom').addEventListener('input',e=>{const v=Math.round(+e.target.value);if(v>=5&&v<=480){cfg.dur=v;syncDur();saveCfg()}});
+$('goal').value=cfg.goal;$('goal').addEventListener('input',e=>{cfg.goal=e.target.value;saveCfg()});
+$('nudge').checked=cfg.nudge;$('nudge').onchange=e=>{cfg.nudge=e.target.checked;saveCfg();if(cfg.nudge)askNotify()};
+for(const id of ['sound','sound2'])$(id).value=cfg.sound;for(const id of ['vol','vol2'])$(id).value=cfg.vol;
+const setSound=v=>{cfg.sound=v;$('sound').value=v;$('sound2').value=v;saveCfg();if(S&&!S.paused)startSound()};
+const setVol=v=>{cfg.vol=+v;$('vol').value=v;$('vol2').value=v;saveCfg();if(gain)gain.gain.value=cfg.vol*(cfg.sound==='rain'?.5:1)};
+$('sound').onchange=e=>setSound(e.target.value);$('sound2').onchange=e=>setSound(e.target.value);
+$('vol').oninput=e=>setVol(e.target.value);$('vol2').oninput=e=>setVol(e.target.value);
+
+/* sound, wake lock, alerts */
+let ac=null,src=null,gain=null,lock=null,toastT;
+function stopSound(){try{src&&src.stop()}catch(e){}src=null}
+function startSound(){stopSound();if(cfg.sound==='off')return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+    const len=ac.sampleRate*4,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);let last=0;
+    for(let i=0;i<len;i++){const w=Math.random()*2-1;if(cfg.sound==='brown'){last=(last+0.02*w)/1.02;d[i]=last*3.5}else d[i]=w*0.6}
+    src=ac.createBufferSource();src.buffer=buf;src.loop=true;gain=ac.createGain();gain.gain.value=cfg.vol*(cfg.sound==='rain'?.5:1);
+    if(cfg.sound==='rain'){const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=600;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;src.connect(hp);hp.connect(lp);lp.connect(gain)}else src.connect(gain);
+    gain.connect(ac.destination);src.start()}catch(e){}}
+async function wake(){try{if('wakeLock' in navigator&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}}catch(e){}}
+function unwake(){try{lock&&lock.release()}catch(e){}lock=null}
+function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+function toast(msg,sub){const t=$('toast');t.innerHTML=esc(msg)+(sub?'<small>'+esc(sub)+'</small>':'');t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),7000)}
+$('toast').onclick=()=>$('toast').classList.remove('show');
+function askNotify(){try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}}
+function nudge(){if(!cfg.nudge)return;try{if(Notification.permission!=='granted'||!navigator.serviceWorker)return;
+  navigator.serviceWorker.ready.then(r=>r.showNotification('Get back to Focus',{body:S&&S.goal?'You were working on: '+S.goal:'Your session is still running.',tag:'focus-leave',icon:'icon-192.png'})).catch(()=>{})}catch(e){}}
+
+/* session engine: timestamp based, survives the app being suspended or killed */
+let S=null,iv=null;
+function buildPhases(total,pomo){if(!pomo)return[{t:'focus',m:total}];const brk=pomo===25?5:10,lng=pomo===25?15:20,out=[];let left=total,n=0;
+  while(left>0){const f=Math.min(pomo,left);out.push({t:'focus',m:f});left-=f;n++;if(left<=0)break;const b=Math.min(n%4===0?lng:brk,left);out.push({t:'break',m:b});left-=b}
+  if(out.length>1&&out[out.length-1].t==='break'){const b=out.pop();out[out.length-1].m+=b.m}return out}
+const isFocus=()=>S&&S.phases[S.i]&&S.phases[S.i].t==='focus';
+function enterPhase(at,announce){const p=S.phases[S.i];S.phaseEnd=at+p.m*60000;S.nextRem=(p.t==='focus'&&cfg.rem)?at+cfg.rem*60000:null;paint(p);
+  if(announce){buzz([300,150,300]);p.t==='break'?toast('Break: '+p.m+' min','Stand up, stretch, look away from screens.'):toast('Back to focus','Next up: '+(S.goal||'your work'))}}
+function paint(p){document.body.classList.toggle('onbreak',p.t==='break');$('arc').setAttribute('stroke',p.t==='break'?'var(--brk)':'var(--focus)');$('skipBtn').hidden=p.t!=='break'}
+function saveActive(){if(S)store.set('sf.active',Object.assign({},S,{savedAt:Date.now()}))}
+function showRun(){$('goalShow').textContent=S.goal||'Deep work';$('home').hidden=true;$('run').hidden=false;$('pauseBtn').textContent=S.paused?'Resume':'Pause';$('boLive').textContent=S.breakouts;paint(S.phases[S.i]);clearInterval(iv);iv=setInterval(()=>{tick(true);},250)}
+function start(){const goal=($('goal').value||'').trim(),now=Date.now();
+  S={phases:buildPhases(cfg.dur,cfg.pomo),i:0,goal,focusMs:0,paused:false,breakouts:0,awayAt:null,lastTick:now,startedAt:now};
+  enterPhase(now,false);if(cfg.nudge)askNotify();startSound();wake();showRun();tick(true);saveActive()}
+function tick(credit){if(!S||S.paused)return;const now=Date.now();if(S.awayAt)credit=false;
+  while(now>=S.phaseEnd){const p=S.phases[S.i];if(credit&&p.t==='focus')S.focusMs+=Math.max(0,S.phaseEnd-S.lastTick);S.lastTick=S.phaseEnd;S.i++;
+    if(S.i>=S.phases.length){finish(true);return}enterPhase(S.phaseEnd,credit);saveActive()}
+  if(isFocus()){if(credit)S.focusMs+=Math.max(0,now-S.lastTick);
+    if(S.nextRem&&now>=S.nextRem){if(credit){buzz([200,100,200]);toast(LINES[Math.floor(Math.random()*LINES.length)],S.goal?'Working on: '+S.goal:'')}S.nextRem=now+cfg.rem*60000}}
+  S.lastTick=now;render(now);if(now%5000<260)saveActive()}
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0'):m+':'+String(x).padStart(2,'0')};
+const fmtMin=m=>m>=60?Math.floor(m/60)+'h '+(m%60)+'m':m+'m';
+function sessLeft(now){const left=S.paused?S.pLeft:S.phaseEnd-now;return left+S.phases.slice(S.i+1).reduce((a,q)=>a+q.m*60000,0)}
+function render(now){const p=S.phases[S.i],left=S.paused?S.pLeft:S.phaseEnd-now,dur=p.m*60000;
+  $('timeLbl').textContent=fmt(left);$('phaseLbl').textContent=S.paused?'Paused':(p.t==='focus'?'Focus':'Break');
+  $('arc').style.strokeDashoffset=(565.49*(1-Math.min(1,Math.max(0,(dur-left)/dur)))).toFixed(1);
+  $('sessLbl').textContent=fmt(sessLeft(now));$('focLbl').textContent=fmtMin(Math.floor(S.focusMs/60000));
+  $('roundLbl').textContent=S.phases.slice(0,S.i+1).filter(q=>q.t==='focus').length+'/'+S.phases.filter(q=>q.t==='focus').length;
+  const nx=S.phases[S.i+1];$('nextLbl').textContent=nx?'Then '+nx.m+' min '+(nx.t==='break'?'break':'focus'):'Last block';
+  document.title=fmt(left)+' · '+(p.t==='focus'?'Focus':'Break')}
+function pause(){if(!S)return;const now=Date.now();
+  if(!S.paused){tick(true);if(!S)return;S.paused=true;S.pLeft=S.phaseEnd-now;S.rLeft=S.nextRem?S.nextRem-now:null;$('pauseBtn').textContent='Resume';stopSound()}
+  else{S.paused=false;S.phaseEnd=now+S.pLeft;S.nextRem=S.rLeft!=null?now+S.rLeft:null;S.lastTick=now;$('pauseBtn').textContent='Pause';startSound();wake()}
+  render(now);saveActive()}
+function skipBreak(){if(!S||isFocus())return;if(S.paused)pause();S.phaseEnd=Date.now();tick(true)}
+function finish(done){if(!S)return;
+  if(!done&&!S.paused&&isFocus())S.focusMs+=Math.max(0,Math.min(Date.now(),S.phaseEnd)-S.lastTick);
+  const m=Math.round(S.focusMs/60000),bo=S.breakouts,goal=S.goal;clearInterval(iv);stopSound();unwake();store.del('sf.active');
+  if(m>=1){const h=store.get('sf.history',[]);h.push({d:dayKey(new Date()),m,b:bo,g:goal,at:Date.now(),e:done?0:1});store.set('sf.history',h.slice(-500))}
+  S=null;document.title='Focus Timer';document.body.classList.remove('onbreak');$('run').hidden=true;$('home').hidden=false;
+  for(const id of ['exitSheet','awaySheet'])$(id).hidden=true;
+  $('doneH').textContent=done?'Session complete':'Session ended early';
+  $('doneP').textContent=fmtMin(m)+' focused'+(goal?' on '+goal:'')+'. '+(bo?bo+' break-out'+(bo>1?'s':'')+'.':'No break-outs.');
+  if(done)buzz([400,200,400]);$('doneSheet').hidden=false;renderStats()}
+
+/* exit flow: Exit → are you sure → hold 3s */
+let holdT=null,holdStart=0,holdRaf=0;
+$('exitBtn').onclick=()=>{if(!S)return;const now=Date.now();
+  $('exitP').textContent="You've focused "+fmtMin(Math.floor(S.focusMs/60000))+' with '+fmt(sessLeft(now))+' left. Ending now logs it as ended early.';$('exitSheet').hidden=false};
+$('keepBtn').onclick=()=>{$('exitSheet').hidden=true;toast('Good call.','Back to it.')};
+function holdReset(){cancelAnimationFrame(holdRaf);clearTimeout(holdT);holdT=null;$('holdFill').style.width='0';$('holdTxt').textContent='Hold 3 seconds to end'}
+function holdDown(e){e.preventDefault();holdStart=performance.now();$('holdTxt').textContent='Keep holding…';
+  const step=()=>{const f=Math.min(1,(performance.now()-holdStart)/3000);$('holdFill').style.width=(f*100)+'%';if(f<1)holdRaf=requestAnimationFrame(step)};step();
+  holdT=setTimeout(()=>{holdReset();finish(false)},3000)}
+const hb=$('holdBtn');hb.addEventListener('pointerdown',holdDown);for(const ev of ['pointerup','pointerleave','pointercancel'])hb.addEventListener(ev,holdReset);
+hb.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* break-outs: leaving the app during a focus block */
+function returned(){if(!S)return;const now=Date.now();
+  if(S.awayAt){const away=now-S.awayAt;S.awayAt=null;tick(false);if(!S)return;S.lastTick=now;
+    if(away>=3000){S.breakouts++;$('boLive').textContent=S.breakouts;$('awayT').textContent=fmt(away);
+      $('awayP').textContent='Break-out #'+S.breakouts+' this session. That time didn’t count as focus, and the clock kept running.';$('awaySheet').hidden=false;buzz([500])}
+    render(now)}else tick(true);
+  if(!S.paused){wake();if(cfg.sound!=='off'&&!src)startSound()}saveActive()}
+document.addEventListener('visibilitychange',()=>{if(!S)return;
+  if(document.visibilityState==='hidden'){if(!S.paused){tick(true);if(S&&isFocus()){S.awayAt=Date.now();nudge()}}saveActive()}else returned()});
+window.addEventListener('pagehide',saveActive);
+$('backBtn').onclick=()=>{$('awaySheet').hidden=true;if(S&&!S.paused){startSound();wake()}};
+$('doneBtn').onclick=()=>{$('doneSheet').hidden=true};
+$('pauseBtn').onclick=pause;$('skipBtn').onclick=skipBreak;$('startBtn').onclick=start;
+
+/* history + streaks */
+function dayKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function renderStats(){const h=store.get('sf.history',[]),by={},today=new Date(),wk=new Set();
+  for(let i=0;i<7;i++){const d=new Date(today);d.setDate(d.getDate()-i);wk.add(dayKey(d))}
+  let bo=0;h.forEach(s=>{by[s.d]=(by[s.d]||0)+s.m;if(wk.has(s.d))bo+=s.b||0});
+  $('todayN').textContent=fmtMin(by[dayKey(today)]||0);$('boN').textContent=bo;
+  let streak=0;const c=new Date(today);if(!by[dayKey(c)])c.setDate(c.getDate()-1);while(by[dayKey(c)]){streak++;c.setDate(c.getDate()-1)}
+  $('streakN').textContent=streak;
+  const days=[];for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);days.push({l:i===0?'Today':d.toLocaleDateString(undefined,{weekday:'short'}),m:by[dayKey(d)]||0})}
+  const mx=Math.max(60,...days.map(x=>x.m));
+  $('bars').innerHTML=days.map(x=>'<div class="bar"><span>'+esc(x.l)+'</span><span class="t"><i style="width:'+(x.m/mx*100).toFixed(1)+'%"></i></span><span class="v">'+esc(fmtMin(x.m))+'</span></div>').join('');
+  const rec=h.slice(-6).reverse();
+  $('recent').innerHTML=rec.length?rec.map(s=>'<li><span>'+esc(s.g||'Deep work')+(s.e?' (ended early)':'')+'</span><span>'+esc(fmtMin(s.m))+(s.b?' · '+esc(s.b)+' out':'')+' · '+esc(new Date(s.at).toLocaleDateString(undefined,{month:'short',day:'numeric'}))+'</span></li>').join(''):'<li class="empty">No sessions yet. Your first one shows up here.</li>'}
+renderStats();
+
+/* resume a session if iOS closed the app in the background */
+const saved=store.get('sf.active',null);
+if(saved&&saved.phases&&saved.phases.length){S=saved;if(!S.paused&&isFocus()&&!S.awayAt)S.awayAt=S.savedAt||Date.now();delete S.savedAt;showRun();returned()}
+
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
