@@ -146,6 +146,38 @@ body.onbreak .phase{color:var(--lav)}
 .toast.show{transform:none;visibility:visible;transition:transform .35s ease}
 .toast small{display:block;font-weight:600;font-size:14px;color:var(--mute);margin-top:3px}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+.chip .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:0}
+.chip .x{margin-left:8px;color:var(--pink);font-weight:800}
+.linkbtn{font:inherit;font-size:14px;background:none;border:0;color:var(--pink);cursor:pointer;padding:6px 4px;min-height:40px;text-decoration:underline;text-underline-offset:3px}
+.addsubj{display:inline-flex;gap:6px}.addsubj input{width:150px;border-radius:999px;min-height:44px}
+.cardh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.cardh h2{margin-bottom:10px}
+.week{display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;align-items:center;margin-bottom:14px}
+.ring{position:relative;width:132px;height:132px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+#wkArc{transition:stroke-dashoffset .6s ease}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.2}
+.ring .c b{font:600 28px/1 Fredoka,sans-serif;color:var(--pink);white-space:nowrap}.ring .c span{font-size:13px;color:var(--mute)}
+.wk p{margin:0 0 6px;font-size:16px}
+.sbars{display:grid;gap:8px}
+.sbar{display:grid;grid-template-columns:96px minmax(0,1fr) 60px;gap:10px;align-items:center;font-size:14px}
+.sbar span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sbar .t{height:14px;background:#fff0f6;border-radius:8px;overflow:hidden}.sbar .t i{display:block;height:100%;border-radius:8px}
+.sbar .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.closet{display:grid;grid-template-columns:170px minmax(0,1fr);gap:18px;align-items:start}
+.closet .pup{width:170px;height:170px}
+@media(max-width:520px){.closet,.week{grid-template-columns:minmax(0,1fr)}}
+.slotrow{margin-bottom:12px}.slotrow .chips{gap:6px}.slotrow .chip{font-size:14px;min-height:40px;padding:0 13px}
+.chip.lockd{opacity:.6;cursor:not-allowed;border-style:dashed}
+.bookh{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 8px;font-size:15px}.bookh:first-child{margin-top:0}
+.bookh>span:last-child{color:var(--mute);font-size:13px}
+.seasons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
+.seasons{margin-top:6px}.seasons .bookh{margin-top:12px}
+.seasons .book{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px}
+.now{background:var(--pink);color:#fff;border-radius:999px;padding:1px 9px;font-size:12px;margin-left:8px}
+.goalin{display:flex;gap:10px;align-items:center;justify-content:center;margin:0 0 12px}
+.goalin input{width:120px;text-align:center;font:600 30px Fredoka,sans-serif;color:var(--pink)}
+.sheet .chips{justify-content:center;margin-bottom:18px}
+.unlock{font-size:14px;color:#6b4fd1;margin-top:4px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -169,6 +201,7 @@ body.onbreak .phase{color:var(--lav)}
     <div><label class="l" for="goal">What are we studying?</label><input id="goal" type="text" maxlength="90" placeholder="SIE practice exam, chapter 6" autocomplete="off"></div>
     <div><label class="l" for="pupName">Buddy's name</label><input id="pupName" type="text" maxlength="20" autocomplete="off"></div>
    </div>
+   <div class="field"><span class="l">Subject</span><div class="chips" id="subjChips"></div></div>
    <div class="field"><span class="l">Total session length</span>
     <div class="chips" id="durChips"><button class="chip" data-v="30">30 min</button><button class="chip" data-v="60">1 hr</button><button class="chip" data-v="90">1.5 hr</button><button class="chip" data-v="120">2 hr</button><input id="durCustom" type="number" min="5" max="480" placeholder="min" aria-label="Custom minutes"></div></div>
    <div class="field"><span class="l">Pomodoro rounds</span>
@@ -188,8 +221,22 @@ body.onbreak .phase{color:var(--lav)}
   </div>
   <button class="btn full" id="startBtn">Start studying</button>
   <p class="note">During a session the window locks to the timer. Leaving it counts as a break-out, and the only way out is <b>Exit</b>. Shortcuts: <kbd>Space</kbd> pause, <kbd>E</kbd> exit.</p>
+  <div class="card" style="margin-top:22px">
+   <h2 id="closetH">Mochi’s closet</h2>
+   <div class="closet"><div id="pupCloset"></div><div id="closetRows"></div></div>
+   <p class="note" id="closetNote"></p>
+  </div>
  </div>
  <div>
+  <div class="card">
+   <div class="cardh"><h2>This week</h2><button class="linkbtn" id="goalEdit">Change goal</button></div>
+   <div class="week">
+    <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#ffe3ef" stroke-width="14"/><circle id="wkArc" cx="60" cy="60" r="50" fill="none" stroke="#ff5fa2" stroke-width="14" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"/></svg><div class="c"><b id="wkHrs">0h</b><span id="wkOf">of 10h</span></div></div>
+    <div class="wk"><p id="wkMsg"></p><p class="note" id="wkPace" style="margin:0"></p></div>
+   </div>
+   <span class="l">Hours by subject</span>
+   <div class="sbars" id="subjBars"></div>
+  </div>
   <div class="card">
    <h2>Your progress</h2>
    <div class="stats">
@@ -203,8 +250,8 @@ body.onbreak .phase{color:var(--lav)}
   </div>
   <div class="card">
    <h2>Sticker book</h2>
-   <div class="book" id="book"></div>
-   <p class="note">Finish a full session of 10+ minutes to earn a sticker. Saved on this Mac.</p>
+   <div id="book"></div>
+   <p class="note">Finish a full session of 10+ minutes to earn a sticker. Seasonal stickers can only be earned during their season. Saved on this Mac.</p>
   </div>
  </div>
 </div>
@@ -215,7 +262,7 @@ body.onbreak .phase{color:var(--lav)}
   <span class="pill"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3" fill="#ff5fa2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#ff5fa2" stroke-width="2.5"/></svg>Locked in</span>
   <span class="pill">Break-outs&nbsp;<b id="boLive">0</b></span>
  </div>
- <div class="goalbox"><div class="k">Working on</div><div class="g" id="goalShow"></div></div>
+ <div class="goalbox"><div class="k" id="subjShow">Working on</div><div class="g" id="goalShow"></div></div>
  <div class="stage">
   <div class="buddy"><div class="bubble" id="say"></div><div id="pupRun"></div></div>
   <div>
@@ -255,6 +302,12 @@ body.onbreak .phase{color:var(--lav)}
  <div class="box"><div id="pupDone"></div><h3 id="doneH">We did it!</h3><p id="doneP"></p><div class="prize" id="prize" hidden></div>
   <button class="btn" id="doneBtn">Yay, done</button></div>
 </div>
+<div class="sheet" id="goalSheet" hidden role="dialog" aria-modal="true" aria-labelledby="goalH">
+ <div class="box"><div id="pupGoal"></div><h3 id="goalH">New week, new goal!</h3><p id="goalP"></p>
+  <div class="goalin"><input id="goalIn" type="number" min="0.5" max="100" step="0.5" aria-label="Hours this week"><span class="fd" style="font-size:20px">hours</span></div>
+  <div class="chips" id="goalChips"><button class="chip" data-v="5">5h</button><button class="chip" data-v="10">10h</button><button class="chip" data-v="15">15h</button><button class="chip" data-v="20">20h</button></div>
+  <button class="btn" id="goalSave">Set my goal</button></div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="art.js"></script>
@@ -263,17 +316,30 @@ body.onbreak .phase{color:var(--lav)}
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const cfg=Object.assign({dur:60,pomo:25,rem:10,sound:'off',vol:0.5,goal:'',name:'Mochi',cute:true,deco:true,fs:true,nudge:false},store.get('mf.cfg',{}));
+const cfg=Object.assign({dur:60,pomo:25,rem:10,sound:'off',vol:0.5,goal:'',name:'Mochi',cute:true,deco:true,fs:true,nudge:false,subjects:['SIE','LSAT','Class'],subject:'SIE'},store.get('mf.cfg',{}));
 const saveCfg=()=>store.set('mf.cfg',cfg);
 const nm=()=>(cfg.name||'Mochi').trim()||'Mochi';
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
-/* mascot */
-for(const id of ['pupHome','pupRun','pupExit','pupAway','pupDone'])$(id).innerHTML=ART.pup();
+/* mascot + outfits */
+const PUPS=['pupHome','pupRun','pupExit','pupAway','pupDone','pupCloset','pupGoal'];
+let outfit=Object.assign({head:'bow',face:'none',neck:'none'},store.get('mf.outfit',{}));
+function renderPups(){for(const id of PUPS){const el=$(id),old=el.querySelector('.pup'),st=old?old.getAttribute('class'):'pup st-idle';el.innerHTML=ART.pup('',outfit);el.querySelector('.pup').setAttribute('class',st)}}
+renderPups();
 const pupOf=id=>$(id).querySelector('.pup');
 function mood(id,st){const p=pupOf(id);p.setAttribute('class','pup st-'+st)}
-mood('pupExit','sad');mood('pupAway','sad');mood('pupDone','happy');
-const hello=()=>{$('helloTxt').textContent='Hi! I’m '+nm()+'. What are we studying today?'};hello();
+mood('pupExit','sad');mood('pupAway','sad');mood('pupDone','happy');mood('pupGoal','happy');
+const totalStk=()=>Object.values(store.get('mf.stickers',{})).reduce((a,b)=>a+(+b||0),0);
+function renderCloset(){const tot=totalStk(),rows=[['head','Head'],['face','Face'],['neck','Neck']];
+  $('closetH').textContent=nm()+'’s closet';
+  $('closetRows').innerHTML=rows.map(([slot,label])=>{const items=(slot==='head'?[]:[{id:'none',name:'None',need:0}]).concat(ART.OUTFITS.filter(o=>o.slot===slot));
+    return '<div class="slotrow"><span class="l">'+label+'</span><div class="chips">'+items.map(o=>{const ok=tot>=o.need;
+      return '<button class="chip'+(ok?'':' lockd')+'" data-slot="'+slot+'" data-id="'+o.id+'" aria-pressed="'+(outfit[slot]===o.id)+'"'+(ok?'':' disabled title="Unlocks at '+o.need+' stickers"')+'>'+esc(o.name)+(ok?'':' · '+o.need)+'</button>'}).join('')+'</div></div>'}).join('');
+  const nx=ART.OUTFITS.find(o=>o.need>tot);
+  $('closetNote').textContent=nx?'Next unlock: '+nx.name+' at '+nx.need+' stickers ('+(nx.need-tot)+' to go). Duplicates count.':'Everything unlocked. '+nm()+' has the full wardrobe!'}
+$('closetRows').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||b.disabled)return;outfit[b.dataset.slot]=b.dataset.id;store.set('mf.outfit',outfit);renderPups();renderCloset();
+  mood('pupCloset','happy');chime('remind');clearTimeout(renderCloset.t);renderCloset.t=setTimeout(()=>mood('pupCloset','idle'),1300)});
+const hello=()=>{$('helloTxt').textContent='Hi! I’m '+nm()+'. What are we studying today?';if($('closetH'))$('closetH').textContent=nm()+'’s closet'};hello();
 $('pupHome').onclick=()=>{mood('pupHome','happy');chime('remind');setTimeout(()=>mood('pupHome','idle'),1400)};
 function say(t){$('say').textContent=t}
 const LINES=[()=>nm()+' says: phone down, eyes on the page!',()=>'Still with me? One more problem!',()=>'Distractions can wait for the break.',()=>'Slow is fine. Stopping isn’t.',()=>'You picked this block. Let’s finish it!',()=>'Drifted? Restart the sentence you were on.',()=>'Close that extra tab, friend.',()=>'Sit up, big breath, keep going!',()=>'Future you is so proud right now.',()=>nm()+' is studying hard too. Woof!'];
@@ -299,6 +365,53 @@ const setSound=v=>{cfg.sound=v;$('sound').value=v;$('sound2').value=v;saveCfg();
 const setVol=v=>{cfg.vol=+v;$('vol').value=v;$('vol2').value=v;saveCfg();if(amb.gain)amb.gain.gain.value=ambLevel()};
 $('sound').onchange=e=>setSound(e.target.value);$('sound2').onchange=e=>setSound(e.target.value);
 $('vol').oninput=e=>setVol(e.target.value);$('vol2').oninput=e=>setVol(e.target.value);
+/* subjects */
+const SCOL=['#ff5fa2','#a98bff','#4fb3ef','#ffb547','#45c08a','#ff7b6b','#c06bd6','#7a8cff'];
+const subjColor=n=>{const i=cfg.subjects.indexOf(n);return i<0?'#d9b8ca':SCOL[i%SCOL.length]};
+let subjEdit=false,subjAdding=false;
+function renderSubjects(){
+  $('subjChips').innerHTML=cfg.subjects.map((n,i)=>'<button class="chip" data-i="'+i+'" aria-pressed="'+(!subjEdit&&cfg.subject===n)+'"><span class="dot" style="background:'+subjColor(n)+'"></span>'+esc(n)+(subjEdit?'<span class="x" aria-hidden="true">×</span>':'')+'</button>').join('')
+    +(subjEdit?'':'<button class="chip" data-none="1" aria-pressed="'+(!cfg.subject)+'">No subject</button>')
+    +(subjAdding?'<span class="addsubj"><input id="subjNew" type="text" maxlength="18" placeholder="New subject" aria-label="New subject"><button class="chip" id="subjOk">Add</button></span>':'<button class="linkbtn" id="subjAdd">+ Add</button>')
+    +'<button class="linkbtn" id="subjEditBtn">'+(subjEdit?'Done':'Edit')+'</button>';
+  if(subjAdding)setTimeout(()=>$('subjNew')&&$('subjNew').focus(),0)}
+function addSubject(){const v=($('subjNew').value||'').trim();if(v&&!cfg.subjects.some(x=>x.toLowerCase()===v.toLowerCase())&&cfg.subjects.length<12){cfg.subjects.push(v);cfg.subject=v}
+  subjAdding=false;saveCfg();renderSubjects();renderWeek()}
+$('subjChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='subjAdd'){subjAdding=true;subjEdit=false}
+  else if(b.id==='subjOk'){addSubject();return}
+  else if(b.id==='subjEditBtn'){subjEdit=!subjEdit;subjAdding=false}
+  else if(b.dataset.none){cfg.subject=''}
+  else if(b.dataset.i!=null){const i=+b.dataset.i,n=cfg.subjects[i];if(subjEdit){cfg.subjects.splice(i,1);if(cfg.subject===n)cfg.subject=cfg.subjects[0]||''}else cfg.subject=n}
+  saveCfg();renderSubjects();renderWeek()});
+$('subjChips').addEventListener('keydown',e=>{if(e.target.id==='subjNew'){if(e.key==='Enter'){e.preventDefault();addSubject()}else if(e.key==='Escape'){subjAdding=false;renderSubjects()}}});
+
+/* weekly goal: weeks run Monday to Sunday */
+const weekKey=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return dayKey(x)};
+const fmtH=h=>h<1&&h>0?Math.round(h*60)+'m':(Math.round(h*10)/10)+'h';
+function weekMinutes(wk){const by={};let min=0;store.get('mf.history',[]).forEach(s=>{if(weekKey(new Date(s.at))===wk){min+=s.m;const k=s.s||'No subject';by[k]=(by[k]||0)+s.m}});return{min,by}}
+function renderWeek(){const wk=weekKey(new Date()),{min,by}=weekMinutes(wk),g=store.get('mf.goals',{})[wk],hrs=min/60;
+  $('wkHrs').textContent=fmtH(hrs);$('wkOf').textContent=g?'of '+fmtH(g)+' goal':'no goal yet';
+  $('wkArc').style.strokeDashoffset=(314.16*(1-(g?Math.min(1,hrs/g):0))).toFixed(1);
+  const dLeft=7-((new Date().getDay()+6)%7);
+  $('wkMsg').textContent=!g?'Set a goal for this week.':hrs>=g?'Goal hit! '+(hrs>g?fmtH(hrs-g)+' over. ':'')+nm()+' is so proud.':fmtH(g-hrs)+' to go, '+dLeft+' day'+(dLeft>1?'s':'')+' left including today.';
+  $('wkPace').textContent=g&&hrs<g?'About '+fmtH((g-hrs)/dLeft)+' a day gets you there.':'Resets every Monday.';
+  const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]),mx=Math.max(60,...rows.map(r=>r[1]));
+  $('subjBars').innerHTML=rows.length?rows.map(([n,m])=>'<div class="sbar"><span>'+esc(n)+'</span><span class="t"><i style="width:'+(m/mx*100).toFixed(1)+'%;background:'+subjColor(n)+'"></i></span><span class="v">'+esc(fmtMin(m))+'</span></div>').join(''):'<p class="note" style="margin:0">No sessions yet this week.</p>'}
+function openGoal(force){const wk=weekKey(new Date()),goals=store.get('mf.goals',{});if(S||(!force&&goals[wk]))return;
+  if(!$('doneSheet').hidden&&!force)return;
+  const prev=weekKey(new Date(Date.now()-7*864e5)),pg=goals[prev],ph=weekMinutes(prev).min/60,earlier=Object.keys(goals).filter(k=>k<wk).sort().pop();
+  $('goalIn').value=goals[wk]||(earlier?goals[earlier]:10);
+  if(force){$('goalH').textContent='Change this week’s goal';$('goalP').textContent='Goals reset every Monday.'}
+  else{$('goalH').textContent='New week, new goal!';
+    $('goalP').textContent=pg?'Last week: '+fmtH(ph)+' of your '+fmtH(pg)+' goal'+(ph>=pg?'. You crushed it!':'. Fresh start this week.'):ph>0?'Last week you studied '+fmtH(ph)+'. How many hours this week?':'How many hours do you want to study this week? '+nm()+' will keep track.'}
+  mood('pupGoal','happy');$('goalSheet').hidden=false;$('goalIn').focus()}
+$('goalChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)$('goalIn').value=b.dataset.v});
+function saveGoal(){const v=Math.round((+$('goalIn').value)*2)/2;if(!(v>=0.5&&v<=100)){$('goalIn').focus();return}
+  const goals=store.get('mf.goals',{});goals[weekKey(new Date())]=v;store.set('mf.goals',goals);$('goalSheet').hidden=true;renderWeek();toast(fmtH(v)+' this week. You got this!',nm()+' will cheer you on.')}
+$('goalSave').onclick=saveGoal;$('goalIn').addEventListener('keydown',e=>{if(e.key==='Enter')saveGoal()});
+$('goalEdit').onclick=()=>openGoal(true);
+
 const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 if(!standalone)$('installCard').hidden=false;
 
@@ -348,10 +461,10 @@ function enterPhase(at,announce){const p=S.phases[S.i];S.phaseEnd=at+p.m*60000;S
   if(p.t==='break')say('Nap time! Stretch, drink some water, rest your eyes.');else say(announce?'Break’s over, back to it!':'Let’s do this! I’ll study with you.');
   if(announce){chime(p.t);p.t==='break'?toast('Break time: '+p.m+' min','Stand up and stretch with '+nm()+'.'):toast('Back to focus!','Next up: '+(S.goal||'your work'))}}
 function saveActive(){if(S)store.set('mf.active',Object.assign({},S,{savedAt:Date.now()}))}
-function showRun(){$('goalShow').textContent=S.goal||'Deep work';$('home').hidden=true;$('run').hidden=false;document.body.classList.add('running');
+function showRun(){$('goalShow').textContent=S.goal||'Deep work';$('subjShow').textContent=S.subject?'Working on · '+S.subject:'Working on';$('home').hidden=true;$('run').hidden=false;document.body.classList.add('running');
   $('pauseBtn').textContent=S.paused?'Resume':'Pause';$('boLive').textContent=S.breakouts;paint(S.phases[S.i]);clearInterval(iv);iv=setInterval(()=>tick(true),250);window.scrollTo(0,0)}
 function start(){const goal=($('goal').value||'').trim(),now=Date.now();
-  S={phases:buildPhases(cfg.dur,cfg.pomo),i:0,goal,focusMs:0,paused:false,breakouts:0,awayAt:null,lastTick:now,startedAt:now};
+  S={phases:buildPhases(cfg.dur,cfg.pomo),i:0,goal,subject:cfg.subject||'',focusMs:0,paused:false,breakouts:0,awayAt:null,lastTick:now,startedAt:now};
   audio();goFull();enterPhase(now,false);startAmb();wake();showRun();tick(true);saveActive();setTimeout(()=>{if(cfg.nudge)askNotify()},600)}
 function tick(credit){if(!S||S.paused)return;const now=Date.now();if(S.awayAt)credit=false;
   while(now>=S.phaseEnd){const p=S.phases[S.i];if(credit&&p.t==='focus')S.focusMs+=Math.max(0,S.phaseEnd-S.lastTick);S.lastTick=S.phaseEnd;S.i++;
@@ -378,19 +491,23 @@ function skipBreak(){if(!S||isFocus())return;if(S.paused)pause();S.phaseEnd=Date
 function finish(done){if(!S)return;
   if(!done&&!S.paused&&isFocus()&&!S.awayAt)S.focusMs+=Math.max(0,Math.min(Date.now(),S.phaseEnd)-S.lastTick);
   const m=Math.round(S.focusMs/60000),bo=S.breakouts,goal=S.goal;clearInterval(iv);stopAmb();unwake();exitFull();store.del('mf.active');
+  const before=totalStk(),wk=weekKey(new Date()),wg=store.get('mf.goals',{})[wk],wBefore=weekMinutes(wk).min/60;
   let won=null;if(done&&m>=10)won=award();
-  if(m>=1){const h=store.get('mf.history',[]);h.push({d:dayKey(new Date()),m,b:bo,g:goal,at:Date.now(),e:done?0:1});store.set('mf.history',h.slice(-500))}
+  const newFits=ART.OUTFITS.filter(o=>o.need>before&&o.need<=totalStk());
+  if(m>=1){const h=store.get('mf.history',[]);h.push({d:dayKey(new Date()),m,b:bo,g:goal,s:S.subject||'',at:Date.now(),e:done?0:1});store.set('mf.history',h.slice(-500))}
+  const hitGoal=wg&&wBefore<wg&&wBefore+m/60>=wg;
   S=null;document.title='Focus Buddy';document.body.classList.remove('onbreak','running');$('run').hidden=true;$('home').hidden=false;
   for(const id of ['exitSheet','awaySheet'])$(id).hidden=true;
   mood('pupDone',done?'happy':'idle');$('doneH').textContent=done?'We did it!':'Session ended early';
   $('doneP').textContent=fmtMin(m)+' focused'+(goal?' on '+goal:'')+'. '+(bo?bo+' break-out'+(bo>1?'s':'')+'.':'Zero break-outs!');
-  const pz=$('prize');if(won){pz.innerHTML=won.svg+'<div><b>'+(won.dup?'Another ':'New sticker: ')+esc(won.name)+'!</b><br><span class="note" style="margin:0">Added to your sticker book</span></div>';pz.hidden=false}
+  const pz=$('prize');if(won){pz.innerHTML=won.svg+'<div><b>'+(won.dup?'Another ':'New sticker: ')+esc(won.name)+'!</b><br><span class="note" style="margin:0">Added to your sticker book</span>'+(newFits.length?'<div class="unlock">Unlocked for '+esc(nm())+': '+esc(newFits.map(o=>o.name).join(', '))+'. Check the closet!</div>':'')+'</div>';pz.hidden=false}
   else{pz.hidden=true}
+  if(hitGoal)$('doneP').textContent+=' And you just hit your weekly goal of '+fmtH(wg)+'!';
   if(!done&&m<10)$('doneP').textContent+=' Finish a full session to earn a sticker.';
   if(done)chime('done');$('doneSheet').hidden=false;$('doneBtn').focus();renderStats()}
 
 /* stickers */
-function award(){const got=store.get('mf.stickers',{}),un=ART.stickers.filter(s=>!got[s.id]),s=un.length?un[0]:pick(ART.stickers);
+function award(){const got=store.get('mf.stickers',{}),se=ART.seasonNow(),seas=ART.seasonal.filter(x=>x.season===se.id),un=seas.concat(ART.stickers).filter(x=>!got[x.id]),s=un.length?un[0]:pick(ART.stickers.concat(seas));
   const dup=!!got[s.id];got[s.id]=(got[s.id]||0)+1;store.set('mf.stickers',got);return Object.assign({dup},s)}
 
 /* exit flow: Exit, are you sure, hold 3 seconds */
@@ -420,7 +537,7 @@ window.addEventListener('focus',returned);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')leave();else if(document.hasFocus())returned()});
 window.addEventListener('pagehide',saveActive);
 $('backBtn').onclick=()=>{$('awaySheet').hidden=true;if(S&&!S.paused){paint(S.phases[S.i]);say('Yay, you’re back! Let’s go.');startAmb();wake()}};
-$('doneBtn').onclick=()=>{$('doneSheet').hidden=true};
+$('doneBtn').onclick=()=>{$('doneSheet').hidden=true;openGoal(false)};
 $('pauseBtn').onclick=pause;$('skipBtn').onclick=skipBreak;$('startBtn').onclick=start;
 document.addEventListener('keydown',e=>{if(!S)return;const tag=(e.target.tagName||'').toLowerCase();if(tag==='input'||tag==='select')return;
   const sheet=!$('exitSheet').hidden||!$('awaySheet').hidden;
@@ -440,14 +557,19 @@ function renderStats(){const h=store.get('mf.history',[]),by={},today=new Date()
   const mx=Math.max(60,...days.map(x=>x.m));
   $('bars').innerHTML=days.map(x=>'<div class="bar"><span>'+esc(x.l)+'</span><span class="t"><i style="width:'+(x.m/mx*100).toFixed(1)+'%"></i></span><span class="v">'+esc(fmtMin(x.m))+'</span></div>').join('');
   const rec=h.slice(-5).reverse();
-  $('recent').innerHTML=rec.length?rec.map(s=>'<li><span>'+esc(s.g||'Deep work')+(s.e?' (ended early)':'')+'</span><span>'+esc(fmtMin(s.m))+(s.b?' · '+esc(s.b)+' out':'')+' · '+esc(new Date(s.at).toLocaleDateString(undefined,{month:'short',day:'numeric'}))+'</span></li>').join(''):'<li><span class="note" style="margin:0">No sessions yet. Your first one shows up here.</span></li>';
-  const got=store.get('mf.stickers',{});$('stkN').textContent=ART.stickers.filter(s=>got[s.id]).length+'/'+ART.stickers.length;
-  $('book').innerHTML=ART.stickers.map(s=>got[s.id]?'<div class="slot" title="'+esc(s.name)+'">'+s.svg+(got[s.id]>1?'<b>×'+got[s.id]+'</b>':'')+'</div>':'<div class="slot locked" title="Not earned yet"><span class="q">?</span></div>').join('')}
-buildDeco();renderStats();
+  $('recent').innerHTML=rec.length?rec.map(s=>'<li><span>'+(s.s?'<span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:'+subjColor(s.s)+'"></span>'+esc(s.s)+' · ':'')+esc(s.g||'Deep work')+(s.e?' (ended early)':'')+'</span><span>'+esc(fmtMin(s.m))+(s.b?' · '+esc(s.b)+' out':'')+' · '+esc(new Date(s.at).toLocaleDateString(undefined,{month:'short',day:'numeric'}))+'</span></li>').join(''):'<li><span class="note" style="margin:0">No sessions yet. Your first one shows up here.</span></li>';
+  const got=store.get('mf.stickers',{}),all=ART.stickers.concat(ART.seasonal),cur=ART.seasonNow();$('stkN').textContent=all.filter(s=>got[s.id]).length+'/'+all.length;
+  const slot=(s,tip)=>got[s.id]?'<div class="slot" title="'+esc(s.name)+'">'+s.svg+(got[s.id]>1?'<b>×'+got[s.id]+'</b>':'')+'</div>':'<div class="slot locked" title="'+esc(tip)+'"><span class="q">?</span></div>';
+  $('book').innerHTML='<div class="bookh"><span>Everyday</span><span>'+ART.stickers.filter(s=>got[s.id]).length+'/'+ART.stickers.length+'</span></div><div class="book">'+ART.stickers.map(s=>slot(s,'Not earned yet')).join('')+'</div>'
+    +'<div class="seasons">'+ART.SEASONS.map(se=>'<div><div class="bookh"><span>'+se.name+(se.id===cur.id?'<span class="now">Now</span>':'')+'</span><span>'+se.label+'</span></div><div class="book">'+ART.seasonal.filter(s=>s.season===se.id).map(s=>slot(s,se.id===cur.id?'Earn it this season':'Comes back '+se.label)).join('')+'</div></div>').join('')+'</div>';
+  renderCloset();renderWeek()}
+renderSubjects();buildDeco();renderStats();
 
 /* resume a session if the window was closed mid-session */
 const saved=store.get('mf.active',null);
 if(saved&&saved.phases&&saved.phases.length){S=saved;if(!S.paused&&isFocus()&&!S.awayAt)S.awayAt=S.savedAt||Date.now();delete S.savedAt;showRun();returned()}
+else openGoal(false);
+window.addEventListener('focus',()=>{if(!S&&$('goalSheet').hidden){renderStats();openGoal(false)}});
 
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

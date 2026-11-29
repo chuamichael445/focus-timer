@@ -95,6 +95,26 @@ body.onbreak .phase{color:var(--brk)}
 .toast.show{transform:translate(-50%,0)}
 .toast small{display:block;font-weight:400;font-size:13px;color:var(--mute);margin-top:4px}
 @media (prefers-reduced-motion:reduce){#arc,.toast{transition:none}}
+.chip .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.chip .x{margin-left:8px;color:var(--bad);font-weight:700}
+.linkbtn{font:inherit;font-family:inherit;font-size:15px;background:none;border:0;color:var(--focus);cursor:pointer;padding:6px 4px;min-height:44px}
+.addsubj{display:inline-flex;gap:6px}.addsubj input{width:150px;min-height:44px;border-radius:999px;padding:8px 14px}
+.cardh{display:flex;justify-content:space-between;align-items:center;gap:10px}.cardh h2{margin:0}
+.week{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;align-items:center;margin:8px 0 14px}
+.ring{position:relative;width:112px;height:112px}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+#wkArc{transition:stroke-dashoffset .6s ease}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.2}
+.ring .c b{font-size:24px;font-weight:650;white-space:nowrap}.ring .c span{font-size:12px;color:var(--mute)}
+.wk p{margin:0 0 6px;font-size:15px}
+.sbars{display:grid;gap:7px;margin-bottom:18px}
+.sbar{display:grid;grid-template-columns:84px minmax(0,1fr) 58px;gap:10px;align-items:center;font-size:13px;color:var(--mute)}
+.sbar span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.sbar .t{height:12px;background:#0f1216;border-radius:6px;overflow:hidden}.sbar .t i{display:block;height:100%;border-radius:6px}
+.sbar .v{text-align:right;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.goalin{display:flex;gap:10px;align-items:center;justify-content:center;margin:0 0 14px}
+.goalin input{width:120px;text-align:center;font-size:30px;font-weight:650;color:var(--focus)}
+.sheet .chips{justify-content:center;margin-bottom:16px}
+.ldot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -111,6 +131,10 @@ body.onbreak .phase{color:var(--brk)}
   <div class="field">
     <label class="l" for="goal">What are you working on?</label>
     <input id="goal" type="text" maxlength="90" placeholder="SIE practice exam, chapter 6" autocomplete="off">
+  </div>
+  <div class="field">
+    <span class="l">Subject</span>
+    <div class="chips" id="subjChips"></div>
   </div>
   <div class="field">
     <span class="l">Total session length</span>
@@ -149,6 +173,13 @@ body.onbreak .phase{color:var(--brk)}
 <p class="note">Once you start, the session locks full screen. The only way out is <b>Exit</b>, which asks if you're sure. Leaving the app counts as a break-out.</p>
 
 <section class="card" style="margin-top:22px">
+  <div class="cardh"><h2>This week</h2><button class="linkbtn" id="goalEdit">Change goal</button></div>
+  <div class="week">
+    <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#1b1f26" stroke-width="12"/><circle id="wkArc" cx="60" cy="60" r="50" fill="none" stroke="var(--focus)" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"/></svg><div class="c"><b id="wkHrs">0h</b><span id="wkOf">of 10h</span></div></div>
+    <div class="wk"><p id="wkMsg"></p><p class="note" id="wkPace" style="margin:0"></p></div>
+  </div>
+  <span class="l">Hours by subject</span>
+  <div class="sbars" id="subjBars"></div>
   <h2>Your progress</h2>
   <div class="stats">
     <div class="stat"><div class="n" id="todayN">0m</div><div class="k">Focused today</div></div>
@@ -163,7 +194,7 @@ body.onbreak .phase{color:var(--brk)}
 
 <section id="run" hidden aria-label="Focus session">
   <div class="lockbar"><span>🔒 Locked in</span><span>Break-outs <b id="boLive">0</b></span></div>
-  <div class="goal">Working on</div>
+  <div class="goal" id="subjShow">Working on</div>
   <div class="goaltxt" id="goalShow"></div>
   <div class="center">
     <div class="dial">
@@ -212,6 +243,16 @@ body.onbreak .phase{color:var(--brk)}
   </div>
 </div>
 
+<div class="sheet" id="goalSheet" hidden role="dialog" aria-modal="true" aria-labelledby="goalH">
+  <div class="box">
+    <h3 id="goalH">New week, new goal</h3>
+    <p id="goalP"></p>
+    <div class="goalin"><input id="goalIn" type="number" inputmode="decimal" min="0.5" max="100" step="0.5" aria-label="Hours this week"><span style="font-size:18px">hours</span></div>
+    <div class="chips" id="goalChips"><button class="chip" data-v="5">5h</button><button class="chip" data-v="10">10h</button><button class="chip" data-v="15">15h</button><button class="chip" data-v="20">20h</button></div>
+    <button class="btn" id="goalSave">Set goal</button>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -220,8 +261,56 @@ const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LINES=["Phone down. Eyes on the page.","Still on task? Get back to it.","One more problem before you check anything.","Distraction can wait until the break.","Slow is fine. Stopping isn't.","You chose this block. Finish it.","Drifted? Restart the sentence you were on.","Work the problem, don't reread it.","Sit up, breathe once, keep going.","Future you is grateful for this hour."];
-const cfg=Object.assign({dur:60,pomo:25,rem:10,sound:'off',vol:0.5,goal:'',nudge:false},store.get('sf.cfg',{}));
+const cfg=Object.assign({dur:60,pomo:25,rem:10,sound:'off',vol:0.5,goal:'',nudge:false,subjects:['SIE','LSAT','Class'],subject:'SIE'},store.get('sf.cfg',{}));
 const saveCfg=()=>store.set('sf.cfg',cfg);
+/* subjects */
+const SCOL=['#7cc4ff','#d9c3a0','#ff8fa3','#b39cff','#7fd8be','#ffd27a','#ff9f6b','#8fa8ff'];
+const subjColor=n=>{const i=cfg.subjects.indexOf(n);return i<0?'#59616d':SCOL[i%SCOL.length]};
+let subjEdit=false,subjAdding=false;
+function renderSubjects(){
+  $('subjChips').innerHTML=cfg.subjects.map((n,i)=>'<button class="chip" data-i="'+i+'" aria-pressed="'+(!subjEdit&&cfg.subject===n)+'"><span class="dot" style="background:'+subjColor(n)+'"></span>'+esc(n)+(subjEdit?'<span class="x" aria-hidden="true">×</span>':'')+'</button>').join('')
+    +(subjEdit?'':'<button class="chip" data-none="1" aria-pressed="'+(!cfg.subject)+'">None</button>')
+    +(subjAdding?'<span class="addsubj"><input id="subjNew" type="text" maxlength="18" placeholder="New subject" aria-label="New subject" enterkeyhint="done"><button class="chip" id="subjOk">Add</button></span>':'<button class="linkbtn" id="subjAdd">+ Add</button>')
+    +'<button class="linkbtn" id="subjEditBtn">'+(subjEdit?'Done':'Edit')+'</button>';
+  if(subjAdding)setTimeout(()=>$('subjNew')&&$('subjNew').focus(),0)}
+function addSubject(){const v=($('subjNew').value||'').trim();if(v&&!cfg.subjects.some(x=>x.toLowerCase()===v.toLowerCase())&&cfg.subjects.length<12){cfg.subjects.push(v);cfg.subject=v}
+  subjAdding=false;saveCfg();renderSubjects();renderWeek()}
+$('subjChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='subjAdd'){subjAdding=true;subjEdit=false}
+  else if(b.id==='subjOk'){addSubject();return}
+  else if(b.id==='subjEditBtn'){subjEdit=!subjEdit;subjAdding=false}
+  else if(b.dataset.none){cfg.subject=''}
+  else if(b.dataset.i!=null){const i=+b.dataset.i,n=cfg.subjects[i];if(subjEdit){cfg.subjects.splice(i,1);if(cfg.subject===n)cfg.subject=cfg.subjects[0]||''}else cfg.subject=n}
+  saveCfg();renderSubjects();renderWeek()});
+$('subjChips').addEventListener('keydown',e=>{if(e.target.id==='subjNew'&&e.key==='Enter'){e.preventDefault();addSubject()}});
+
+/* weekly goal: weeks run Monday to Sunday */
+const weekKey=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return dayKey(x)};
+const fmtH=h=>h<1&&h>0?Math.round(h*60)+'m':(Math.round(h*10)/10)+'h';
+function weekMinutes(wk){const by={};let min=0;store.get('sf.history',[]).forEach(s=>{if(weekKey(new Date(s.at))===wk){min+=s.m;const k=s.s||'No subject';by[k]=(by[k]||0)+s.m}});return{min,by}}
+function renderWeek(){const wk=weekKey(new Date()),{min,by}=weekMinutes(wk),g=store.get('sf.goals',{})[wk],hrs=min/60;
+  $('wkHrs').textContent=fmtH(hrs);$('wkOf').textContent=g?'of '+fmtH(g)+' goal':'no goal yet';
+  $('wkArc').style.strokeDashoffset=(314.16*(1-(g?Math.min(1,hrs/g):0))).toFixed(1);
+  const dLeft=7-((new Date().getDay()+6)%7);
+  $('wkMsg').textContent=!g?'Set a goal for this week.':hrs>=g?'Goal hit'+(hrs>g?', '+fmtH(hrs-g)+' over.':'.'):fmtH(g-hrs)+' to go, '+dLeft+' day'+(dLeft>1?'s':'')+' left incl. today.';
+  $('wkPace').textContent=g&&hrs<g?'About '+fmtH((g-hrs)/dLeft)+' a day gets you there.':'Resets every Monday.';
+  const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]),mx=Math.max(60,...rows.map(r=>r[1]));
+  $('subjBars').innerHTML=rows.length?rows.map(([n,m])=>'<div class="sbar"><span>'+esc(n)+'</span><span class="t"><i style="width:'+(m/mx*100).toFixed(1)+'%;background:'+subjColor(n)+'"></i></span><span class="v">'+esc(fmtMin(m))+'</span></div>').join(''):'<p class="note" style="margin:0">No sessions yet this week.</p>'}
+function openGoal(force){const wk=weekKey(new Date()),goals=store.get('sf.goals',{});if(S||(!force&&goals[wk]))return;
+  if(!force&&!$('doneSheet').hidden)return;
+  const prev=weekKey(new Date(Date.now()-7*864e5)),pg=goals[prev],ph=weekMinutes(prev).min/60,earlier=Object.keys(goals).filter(k=>k<wk).sort().pop();
+  $('goalIn').value=goals[wk]||(earlier?goals[earlier]:10);
+  if(force){$('goalH').textContent='Change this week’s goal';$('goalP').textContent='Goals reset every Monday.'}
+  else{$('goalH').textContent='New week, new goal';
+    $('goalP').textContent=pg?'Last week: '+fmtH(ph)+' of your '+fmtH(pg)+' goal'+(ph>=pg?'. Hit it.':'.'):ph>0?'Last week you studied '+fmtH(ph)+'. How many hours this week?':'How many hours do you want to study this week?'}
+  $('goalSheet').hidden=false}
+$('goalChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)$('goalIn').value=b.dataset.v});
+function saveGoal(){const v=Math.round((+$('goalIn').value)*2)/2;if(!(v>=0.5&&v<=100)){$('goalIn').focus();return}
+  const goals=store.get('sf.goals',{});goals[weekKey(new Date())]=v;store.set('sf.goals',goals);$('goalSheet').hidden=true;renderWeek();toast('Goal set: '+fmtH(v)+' this week')}
+$('goalSave').onclick=saveGoal;$('goalIn').addEventListener('keydown',e=>{if(e.key==='Enter')saveGoal()});
+$('goalEdit').onclick=()=>openGoal(true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!S&&$('goalSheet').hidden){renderStats();renderWeek();openGoal(false)}});
+
 const standalone=window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 if(!standalone)$('installCard').hidden=false;
 
@@ -268,9 +357,9 @@ function enterPhase(at,announce){const p=S.phases[S.i];S.phaseEnd=at+p.m*60000;S
   if(announce){buzz([300,150,300]);p.t==='break'?toast('Break: '+p.m+' min','Stand up, stretch, look away from screens.'):toast('Back to focus','Next up: '+(S.goal||'your work'))}}
 function paint(p){document.body.classList.toggle('onbreak',p.t==='break');$('arc').setAttribute('stroke',p.t==='break'?'var(--brk)':'var(--focus)');$('skipBtn').hidden=p.t!=='break'}
 function saveActive(){if(S)store.set('sf.active',Object.assign({},S,{savedAt:Date.now()}))}
-function showRun(){$('goalShow').textContent=S.goal||'Deep work';$('home').hidden=true;$('run').hidden=false;$('pauseBtn').textContent=S.paused?'Resume':'Pause';$('boLive').textContent=S.breakouts;paint(S.phases[S.i]);clearInterval(iv);iv=setInterval(()=>{tick(true);},250)}
+function showRun(){$('goalShow').textContent=S.goal||'Deep work';$('subjShow').textContent=S.subject?'Working on · '+S.subject:'Working on';$('home').hidden=true;$('run').hidden=false;$('pauseBtn').textContent=S.paused?'Resume':'Pause';$('boLive').textContent=S.breakouts;paint(S.phases[S.i]);clearInterval(iv);iv=setInterval(()=>{tick(true);},250)}
 function start(){const goal=($('goal').value||'').trim(),now=Date.now();
-  S={phases:buildPhases(cfg.dur,cfg.pomo),i:0,goal,focusMs:0,paused:false,breakouts:0,awayAt:null,lastTick:now,startedAt:now};
+  S={phases:buildPhases(cfg.dur,cfg.pomo),i:0,goal,subject:cfg.subject||'',focusMs:0,paused:false,breakouts:0,awayAt:null,lastTick:now,startedAt:now};
   enterPhase(now,false);if(cfg.nudge)askNotify();startSound();wake();showRun();tick(true);saveActive()}
 function tick(credit){if(!S||S.paused)return;const now=Date.now();if(S.awayAt)credit=false;
   while(now>=S.phaseEnd){const p=S.phases[S.i];if(credit&&p.t==='focus')S.focusMs+=Math.max(0,S.phaseEnd-S.lastTick);S.lastTick=S.phaseEnd;S.i++;
@@ -296,12 +385,14 @@ function skipBreak(){if(!S||isFocus())return;if(S.paused)pause();S.phaseEnd=Date
 function finish(done){if(!S)return;
   if(!done&&!S.paused&&isFocus())S.focusMs+=Math.max(0,Math.min(Date.now(),S.phaseEnd)-S.lastTick);
   const m=Math.round(S.focusMs/60000),bo=S.breakouts,goal=S.goal;clearInterval(iv);stopSound();unwake();store.del('sf.active');
-  if(m>=1){const h=store.get('sf.history',[]);h.push({d:dayKey(new Date()),m,b:bo,g:goal,at:Date.now(),e:done?0:1});store.set('sf.history',h.slice(-500))}
+  const wk=weekKey(new Date()),wg=store.get('sf.goals',{})[wk],wBefore=weekMinutes(wk).min/60,subj=S.subject||'';
+  if(m>=1){const h=store.get('sf.history',[]);h.push({d:dayKey(new Date()),m,b:bo,g:goal,s:subj,at:Date.now(),e:done?0:1});store.set('sf.history',h.slice(-500))}
+  const hitGoal=wg&&wBefore<wg&&wBefore+m/60>=wg;
   S=null;document.title='Focus Timer';document.body.classList.remove('onbreak');$('run').hidden=true;$('home').hidden=false;
   for(const id of ['exitSheet','awaySheet'])$(id).hidden=true;
   $('doneH').textContent=done?'Session complete':'Session ended early';
-  $('doneP').textContent=fmtMin(m)+' focused'+(goal?' on '+goal:'')+'. '+(bo?bo+' break-out'+(bo>1?'s':'')+'.':'No break-outs.');
-  if(done)buzz([400,200,400]);$('doneSheet').hidden=false;renderStats()}
+  $('doneP').textContent=fmtMin(m)+' focused'+(goal?' on '+goal:'')+(subj?' ('+subj+')':'')+'. '+(bo?bo+' break-out'+(bo>1?'s':'')+'.':'No break-outs.')+(hitGoal?' Weekly goal of '+fmtH(wg)+' hit.':'');
+  if(done)buzz([400,200,400]);$('doneSheet').hidden=false;renderStats();renderWeek()}
 
 /* exit flow: Exit → are you sure → hold 3s */
 let holdT=null,holdStart=0,holdRaf=0;
@@ -326,7 +417,7 @@ document.addEventListener('visibilitychange',()=>{if(!S)return;
   if(document.visibilityState==='hidden'){if(!S.paused){tick(true);if(S&&isFocus()){S.awayAt=Date.now();nudge()}}saveActive()}else returned()});
 window.addEventListener('pagehide',saveActive);
 $('backBtn').onclick=()=>{$('awaySheet').hidden=true;if(S&&!S.paused){startSound();wake()}};
-$('doneBtn').onclick=()=>{$('doneSheet').hidden=true};
+$('doneBtn').onclick=()=>{$('doneSheet').hidden=true;openGoal(false)};
 $('pauseBtn').onclick=pause;$('skipBtn').onclick=skipBreak;$('startBtn').onclick=start;
 
 /* history + streaks */
@@ -341,12 +432,13 @@ function renderStats(){const h=store.get('sf.history',[]),by={},today=new Date()
   const mx=Math.max(60,...days.map(x=>x.m));
   $('bars').innerHTML=days.map(x=>'<div class="bar"><span>'+esc(x.l)+'</span><span class="t"><i style="width:'+(x.m/mx*100).toFixed(1)+'%"></i></span><span class="v">'+esc(fmtMin(x.m))+'</span></div>').join('');
   const rec=h.slice(-6).reverse();
-  $('recent').innerHTML=rec.length?rec.map(s=>'<li><span>'+esc(s.g||'Deep work')+(s.e?' (ended early)':'')+'</span><span>'+esc(fmtMin(s.m))+(s.b?' · '+esc(s.b)+' out':'')+' · '+esc(new Date(s.at).toLocaleDateString(undefined,{month:'short',day:'numeric'}))+'</span></li>').join(''):'<li class="empty">No sessions yet. Your first one shows up here.</li>'}
-renderStats();
+  $('recent').innerHTML=rec.length?rec.map(s=>'<li><span>'+(s.s?'<span class="ldot" style="background:'+subjColor(s.s)+'"></span>'+esc(s.s)+' · ':'')+esc(s.g||'Deep work')+(s.e?' (ended early)':'')+'</span><span>'+esc(fmtMin(s.m))+(s.b?' · '+esc(s.b)+' out':'')+' · '+esc(new Date(s.at).toLocaleDateString(undefined,{month:'short',day:'numeric'}))+'</span></li>').join(''):'<li class="empty">No sessions yet. Your first one shows up here.</li>'}
+renderSubjects();renderStats();renderWeek();
 
 /* resume a session if iOS closed the app in the background */
 const saved=store.get('sf.active',null);
 if(saved&&saved.phases&&saved.phases.length){S=saved;if(!S.paused&&isFocus()&&!S.awayAt)S.awayAt=S.savedAt||Date.now();delete S.savedAt;showRun();returned()}
+else openGoal(false);
 
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

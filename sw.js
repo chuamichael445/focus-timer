@@ -1,5 +1,5 @@
 // Offline support: network-first for the page (so updates arrive), cache-first for static files.
-const CACHE = 'focus-v2';
+const CACHE = 'focus-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
