@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Focus">
+<meta name="apple-mobile-web-app-title" content="pink_exe">
 <meta name="theme-color" content="#ffe3ef">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<title>Focus Buddy</title>
+<title>pink_exe</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -148,6 +148,7 @@ body.onbreak .phase{color:var(--lav)}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 .chip .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:0}
 .chip .x{margin-left:8px;color:var(--pink);font-weight:800}
+.chip[aria-pressed=true] .dot{box-shadow:0 0 0 2px #fff}
 .linkbtn{font:inherit;font-size:14px;background:none;border:0;color:var(--pink);cursor:pointer;padding:6px 4px;min-height:40px;text-decoration:underline;text-underline-offset:3px}
 .addsubj{display:inline-flex;gap:6px}.addsubj input{width:150px;border-radius:999px;min-height:44px}
 .cardh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.cardh h2{margin-bottom:10px}
@@ -185,12 +186,12 @@ body.onbreak .phase{color:var(--lav)}
 <div id="deco" aria-hidden="true"></div>
 
 <div class="wrap" id="home">
-<header><h1>Focus Buddy</h1><p>Study sessions with a tiny fluffy coach</p></header>
+<header><h1>pink_exe</h1><p>Study sessions with a tiny fluffy coach</p></header>
 <div class="grid">
  <div>
   <div class="card install" id="installCard" hidden>
    <h2>Put me in your Dock</h2>
-   <ol><li>Open this page in <b>Safari</b> (macOS Sonoma or later).</li><li>Menu bar: <b>File → Add to Dock…</b> → Add.</li><li>Open Focus Buddy from the Dock. It gets its own window and works offline.</li></ol>
+   <ol><li>Open this page in <b>Safari</b> (macOS Sonoma or later).</li><li>Menu bar: <b>File → Add to Dock…</b> → Add.</li><li>Open pink_exe from the Dock. It gets its own window and works offline.</li></ol>
    <p class="note">Using Chrome instead? Click the install icon at the right end of the address bar.</p>
   </div>
   <div class="card">
@@ -212,15 +213,18 @@ body.onbreak .phase{color:var(--lav)}
     <div><label class="l" for="sound">Background sound</label><select id="sound"><option value="off">Off</option><option value="box">Music box</option><option value="rain">Rain</option><option value="brown">Brown noise</option></select></div>
     <div><label class="l" for="vol">Volume</label><input id="vol" type="range" min="0" max="1" step="0.05" value="0.5"></div>
    </div>
+   <div class="field"><span class="l">When I switch tabs or apps</span>
+    <div class="chips" id="lockChips"><button class="chip" data-v="flex">Keep counting</button><button class="chip" data-v="strict">Count it as a break-out</button></div>
+    <p class="note" id="lockNote" style="margin-top:8px"></p></div>
    <div class="field toggles">
     <label class="toggle"><input type="checkbox" id="cute">Cute chimes</label>
     <label class="toggle"><input type="checkbox" id="decoOn">Floating hearts &amp; stars</label>
-    <label class="toggle"><input type="checkbox" id="fs">Full screen during sessions</label>
-    <label class="toggle"><input type="checkbox" id="nudge">Notify me if I leave</label>
+    <label class="toggle" id="fsWrap"><input type="checkbox" id="fs">Full screen during sessions</label>
+    <label class="toggle"><input type="checkbox" id="notif">Mac notifications</label>
    </div>
   </div>
   <button class="btn full" id="startBtn">Start studying</button>
-  <p class="note">During a session the window locks to the timer. Leaving it counts as a break-out, and the only way out is <b>Exit</b>. Shortcuts: <kbd>Space</kbd> pause, <kbd>E</kbd> exit.</p>
+  <p class="note"><span id="startNote"></span> Shortcuts: <kbd>Space</kbd> pause, <kbd>E</kbd> exit.</p>
   <div class="card" style="margin-top:22px">
    <h2 id="closetH">Mochi’s closet</h2>
    <div class="closet"><div id="pupCloset"></div><div id="closetRows"></div></div>
@@ -259,7 +263,7 @@ body.onbreak .phase{color:var(--lav)}
 
 <section id="run" hidden aria-label="Focus session">
  <div class="top">
-  <span class="pill"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3" fill="#ff5fa2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#ff5fa2" stroke-width="2.5"/></svg>Locked in</span>
+  <span class="pill"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3" fill="#ff5fa2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#ff5fa2" stroke-width="2.5"/></svg><span id="lockTxt">Locked in</span></span>
   <span class="pill">Break-outs&nbsp;<b id="boLive">0</b></span>
  </div>
  <div class="goalbox"><div class="k" id="subjShow">Working on</div><div class="g" id="goalShow"></div></div>
@@ -316,7 +320,7 @@ body.onbreak .phase{color:var(--lav)}
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const cfg=Object.assign({dur:60,pomo:25,rem:10,sound:'off',vol:0.5,goal:'',name:'Mochi',cute:true,deco:true,fs:true,nudge:false,subjects:['SIE','LSAT','Class'],subject:'SIE'},store.get('mf.cfg',{}));
+const cfg=Object.assign({dur:60,pomo:25,rem:10,sound:'off',vol:0.5,goal:'',name:'Mochi',cute:true,deco:true,fs:true,nudge:false,lock:'flex',notif:true,subjects:['SIE','LSAT','Class'],subject:'SIE'},store.get('mf.cfg',{}));
 const saveCfg=()=>store.set('mf.cfg',cfg);
 const nm=()=>(cfg.name||'Mochi').trim()||'Mochi';
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -359,12 +363,20 @@ if(![30,60,90,120].includes(cfg.dur))$('durCustom').value=cfg.dur;
 $('durCustom').addEventListener('input',e=>{const v=Math.round(+e.target.value);if(v>=5&&v<=480){cfg.dur=v;syncDur();saveCfg()}});
 $('goal').value=cfg.goal;$('goal').oninput=e=>{cfg.goal=e.target.value;saveCfg()};
 $('pupName').value=cfg.name;$('pupName').oninput=e=>{cfg.name=e.target.value;saveCfg();hello()};
-for(const [id,key] of [['cute','cute'],['decoOn','deco'],['fs','fs'],['nudge','nudge']]){$(id).checked=!!cfg[key];$(id).onchange=e=>{cfg[key]=e.target.checked;saveCfg();if(key==='deco')buildDeco();if(key==='nudge'&&cfg.nudge)askNotify()}}
+for(const [id,key] of [['cute','cute'],['decoOn','deco'],['fs','fs'],['notif','notif']]){$(id).checked=!!cfg[key];$(id).onchange=e=>{cfg[key]=e.target.checked;saveCfg();if(key==='deco')buildDeco();if(key==='notif'&&cfg.notif)askNotify()}}
 for(const id of ['sound','sound2'])$(id).value=cfg.sound;for(const id of ['vol','vol2'])$(id).value=cfg.vol;
 const setSound=v=>{cfg.sound=v;$('sound').value=v;$('sound2').value=v;saveCfg();if(S&&!S.paused)startAmb()};
 const setVol=v=>{cfg.vol=+v;$('vol').value=v;$('vol2').value=v;saveCfg();if(amb.gain)amb.gain.gain.value=ambLevel()};
 $('sound').onchange=e=>setSound(e.target.value);$('sound2').onchange=e=>setSound(e.target.value);
 $('vol').oninput=e=>setVol(e.target.value);$('vol2').oninput=e=>setVol(e.target.value);
+/* switching tabs: keep counting (flex) or count as a break-out (strict) */
+function syncLock(){$('lockChips').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===cfg.lock)));
+  const flex=cfg.lock!=='strict';$('fsWrap').hidden=flex;
+  $('lockNote').textContent=flex?'The timer keeps running and counting while you work in other tabs and apps. Breaks and check-ins arrive as Mac notifications.':'Leaving the window during focus counts as a break-out, and that time doesn’t count.';
+  $('startNote').innerHTML=flex?'The timer runs in the background, and the tab title shows the countdown. The only way to end early is <b>Exit</b>.':'During a session the window locks to the timer. Leaving it counts as a break-out, and the only way out is <b>Exit</b>.'}
+$('lockChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cfg.lock=b.dataset.v;saveCfg();syncLock()});
+syncLock();
+
 /* subjects */
 const SCOL=['#ff5fa2','#a98bff','#4fb3ef','#ffb547','#45c08a','#ff7b6b','#c06bd6','#7a8cff'];
 const subjColor=n=>{const i=cfg.subjects.indexOf(n);return i<0?'#d9b8ca':SCOL[i%SCOL.length]};
@@ -442,7 +454,11 @@ function goFull(){if(!cfg.fs)return;try{const el=document.documentElement,f=el.r
 function exitFull(){try{if(document.fullscreenElement)document.exitFullscreen();else if(document.webkitFullscreenElement)document.webkitExitFullscreen()}catch(e){}}
 let askingNotify=false;
 function askNotify(){try{if('Notification' in window&&Notification.permission==='default'){askingNotify=true;Promise.resolve(Notification.requestPermission()).finally(()=>{askingNotify=false})}}catch(e){askingNotify=false}}
-function nudge(){if(!cfg.nudge)return;try{if(Notification.permission!=='granted')return;const body=S&&S.goal?'You were working on: '+S.goal:'Your session is still running.';
+function notify(title,body,force){if(!cfg.notif)return;if(!force&&document.visibilityState==='visible'&&document.hasFocus())return;
+  try{if(!('Notification' in window)||Notification.permission!=='granted')return;
+    if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(title,{body,tag:'pink-exe',renotify:true,icon:'icon-192.png'})).catch(()=>{});
+    else new Notification(title,{body,tag:'pink-exe',icon:'icon-192.png'})}catch(e){}}
+function nudge(){if(!cfg.notif)return;try{if(Notification.permission!=='granted')return;const body=S&&S.goal?'You were working on: '+S.goal:'Your session is still running.';
   if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(nm()+' misses you!',{body,tag:'focus-leave',icon:'icon-192.png'})).catch(()=>{});
   else new Notification(nm()+' misses you!',{body,tag:'focus-leave'})}catch(e){}}
 function toast(msg,sub){const t=$('toast');t.innerHTML=esc(msg)+(sub?'<small>'+esc(sub)+'</small>':'');t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),7000)}
@@ -459,18 +475,25 @@ function paint(p){document.body.classList.toggle('onbreak',p.t==='break');$('arc
   if(!S.paused&&!S.awayAt)mood('pupRun',p.t==='break'?'break':'focus')}
 function enterPhase(at,announce){const p=S.phases[S.i];S.phaseEnd=at+p.m*60000;S.nextRem=(p.t==='focus'&&cfg.rem)?at+cfg.rem*60000:null;paint(p);
   if(p.t==='break')say('Nap time! Stretch, drink some water, rest your eyes.');else say(announce?'Break’s over, back to it!':'Let’s do this! I’ll study with you.');
-  if(announce){chime(p.t);p.t==='break'?toast('Break time: '+p.m+' min','Stand up and stretch with '+nm()+'.'):toast('Back to focus!','Next up: '+(S.goal||'your work'))}}
+  if(announce){chime(p.t);p.t==='break'?toast('Break time: '+p.m+' min','Stand up and stretch with '+nm()+'.'):toast('Back to focus!','Next up: '+(S.goal||'your work'));
+    p.t==='break'?notify(nm()+' says: break time!',p.m+' minutes. Stand up, stretch, drink some water.'):notify('Back to focus!',(S.subject?S.subject+': ':'')+(S.goal||'your work'))}}
 function saveActive(){if(S)store.set('mf.active',Object.assign({},S,{savedAt:Date.now()}))}
 function showRun(){$('goalShow').textContent=S.goal||'Deep work';$('subjShow').textContent=S.subject?'Working on · '+S.subject:'Working on';$('home').hidden=true;$('run').hidden=false;document.body.classList.add('running');
-  $('pauseBtn').textContent=S.paused?'Resume':'Pause';$('boLive').textContent=S.breakouts;paint(S.phases[S.i]);clearInterval(iv);iv=setInterval(()=>tick(true),250);window.scrollTo(0,0)}
+  $('pauseBtn').textContent=S.paused?'Resume':'Pause';$('boLive').textContent=S.breakouts;paint(S.phases[S.i]);startTicker();window.scrollTo(0,0);
+  $('lockTxt').textContent=S.lock==='strict'?'Locked in':'Keeps counting in other tabs'}
+let worker=null;
+function startTicker(){stopTicker();iv=setInterval(()=>tick(true),250);
+  try{worker=new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},1000)'],{type:'text/javascript'})));worker.onmessage=()=>tick(true)}catch(e){worker=null}}
+function stopTicker(){clearInterval(iv);try{worker&&worker.terminate()}catch(e){}worker=null}
 function start(){const goal=($('goal').value||'').trim(),now=Date.now();
-  S={phases:buildPhases(cfg.dur,cfg.pomo),i:0,goal,subject:cfg.subject||'',focusMs:0,paused:false,breakouts:0,awayAt:null,lastTick:now,startedAt:now};
-  audio();goFull();enterPhase(now,false);startAmb();wake();showRun();tick(true);saveActive();setTimeout(()=>{if(cfg.nudge)askNotify()},600)}
+  S={phases:buildPhases(cfg.dur,cfg.pomo),i:0,goal,subject:cfg.subject||'',lock:cfg.lock==='strict'?'strict':'flex',focusMs:0,paused:false,breakouts:0,awayAt:null,lastTick:now,startedAt:now};
+  if(cfg.notif)askNotify();audio();if(S.lock==='strict')goFull();enterPhase(now,false);startAmb();wake();showRun();tick(true);saveActive()}
 function tick(credit){if(!S||S.paused)return;const now=Date.now();if(S.awayAt)credit=false;
+  if(now-S.lastTick>5*60000)credit=false; // a gap this long means the Mac was asleep, so it doesn't count
   while(now>=S.phaseEnd){const p=S.phases[S.i];if(credit&&p.t==='focus')S.focusMs+=Math.max(0,S.phaseEnd-S.lastTick);S.lastTick=S.phaseEnd;S.i++;
     if(S.i>=S.phases.length){finish(true);return}enterPhase(S.phaseEnd,credit);saveActive()}
   if(isFocus()){if(credit)S.focusMs+=Math.max(0,now-S.lastTick);
-    if(S.nextRem&&now>=S.nextRem){if(credit){const l=pick(LINES)();say(l);chime('remind');toast(l,S.goal?'Working on: '+S.goal:'')}S.nextRem=now+cfg.rem*60000}}
+    if(S.nextRem&&now>=S.nextRem){if(credit){const l=pick(LINES)();say(l);chime('remind');toast(l,S.goal?'Working on: '+S.goal:'');notify(nm()+' check-in',l)}S.nextRem=now+cfg.rem*60000}}
   S.lastTick=now;render(now);if(now%5000<260)saveActive()}
 const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0'):m+':'+String(x).padStart(2,'0')};
 const fmtMin=m=>m>=60?Math.floor(m/60)+'h '+(m%60)+'m':m+'m';
@@ -490,13 +513,13 @@ function pause(){if(!S)return;const now=Date.now();
 function skipBreak(){if(!S||isFocus())return;if(S.paused)pause();S.phaseEnd=Date.now();tick(true)}
 function finish(done){if(!S)return;
   if(!done&&!S.paused&&isFocus()&&!S.awayAt)S.focusMs+=Math.max(0,Math.min(Date.now(),S.phaseEnd)-S.lastTick);
-  const m=Math.round(S.focusMs/60000),bo=S.breakouts,goal=S.goal;clearInterval(iv);stopAmb();unwake();exitFull();store.del('mf.active');
+  const m=Math.round(S.focusMs/60000),bo=S.breakouts,goal=S.goal;stopTicker();stopAmb();unwake();exitFull();store.del('mf.active');
   const before=totalStk(),wk=weekKey(new Date()),wg=store.get('mf.goals',{})[wk],wBefore=weekMinutes(wk).min/60;
   let won=null;if(done&&m>=10)won=award();
   const newFits=ART.OUTFITS.filter(o=>o.need>before&&o.need<=totalStk());
   if(m>=1){const h=store.get('mf.history',[]);h.push({d:dayKey(new Date()),m,b:bo,g:goal,s:S.subject||'',at:Date.now(),e:done?0:1});store.set('mf.history',h.slice(-500))}
   const hitGoal=wg&&wBefore<wg&&wBefore+m/60>=wg;
-  S=null;document.title='Focus Buddy';document.body.classList.remove('onbreak','running');$('run').hidden=true;$('home').hidden=false;
+  S=null;document.title='pink_exe';document.body.classList.remove('onbreak','running');$('run').hidden=true;$('home').hidden=false;
   for(const id of ['exitSheet','awaySheet'])$(id).hidden=true;
   mood('pupDone',done?'happy':'idle');$('doneH').textContent=done?'We did it!':'Session ended early';
   $('doneP').textContent=fmtMin(m)+' focused'+(goal?' on '+goal:'')+'. '+(bo?bo+' break-out'+(bo>1?'s':'')+'.':'Zero break-outs!');
@@ -504,7 +527,7 @@ function finish(done){if(!S)return;
   else{pz.hidden=true}
   if(hitGoal)$('doneP').textContent+=' And you just hit your weekly goal of '+fmtH(wg)+'!';
   if(!done&&m<10)$('doneP').textContent+=' Finish a full session to earn a sticker.';
-  if(done)chime('done');$('doneSheet').hidden=false;$('doneBtn').focus();renderStats()}
+  if(done){chime('done');notify('Session complete!',fmtMin(m)+' focused. Come get your sticker from '+nm()+'.')}$('doneSheet').hidden=false;$('doneBtn').focus();renderStats()}
 
 /* stickers */
 function award(){const got=store.get('mf.stickers',{}),se=ART.seasonNow(),seas=ART.seasonal.filter(x=>x.season===se.id),un=seas.concat(ART.stickers).filter(x=>!got[x.id]),s=un.length?un[0]:pick(ART.stickers.concat(seas));
@@ -525,10 +548,10 @@ const hb=$('holdBtn');hb.addEventListener('pointerdown',holdDown);for(const ev o
 hb.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();holdDown()}});hb.addEventListener('keyup',holdReset);
 
 /* break-outs: leaving the window during a focus block */
-function leave(){if(!S||S.paused||S.awayAt||askingNotify)return;tick(true);if(S&&isFocus()){S.awayAt=Date.now();mood('pupRun','sad');say('Hey… where did you go?');nudge();saveActive()}}
+function leave(){if(!S||S.paused||S.awayAt||askingNotify||S.lock!=='strict')return;tick(true);if(S&&isFocus()){S.awayAt=Date.now();mood('pupRun','sad');say('Hey… where did you go?');nudge();saveActive()}}
 function returned(){if(!S)return;const now=Date.now();
   if(S.awayAt){const away=now-S.awayAt;S.awayAt=null;tick(false);if(!S)return;S.lastTick=now;
-    if(away>=3000){S.breakouts++;$('boLive').textContent=S.breakouts;$('awayT').textContent=fmt(away);
+    if(away>=3000&&S.lock==='strict'){S.breakouts++;$('boLive').textContent=S.breakouts;$('awayT').textContent=fmt(away);
       $('awayP').textContent='Break-out #'+S.breakouts+' this session. That time didn’t count as focus, and the clock kept going.';$('exitSheet').hidden=true;holdReset();$('awaySheet').hidden=false;chime('leave')}
     else paint(S.phases[S.i]);render(now)}else tick(true);
   if(!S.paused)wake();saveActive()}
