@@ -179,6 +179,44 @@ body.onbreak .phase{color:var(--lav)}
 .goalin input{width:120px;text-align:center;font:600 30px Fredoka,sans-serif;color:var(--pink)}
 .sheet .chips{justify-content:center;margin-bottom:18px}
 .unlock{font-size:14px;color:#6b4fd1;margin-top:4px}
+.bubble.top{text-align:center;margin:0 auto 16px;max-width:520px}
+.bubble.top::before{left:50%;top:auto;bottom:-11px;transform:translateX(-50%) rotate(-45deg)}
+.room{width:100%;height:auto;display:block;border-radius:20px;border:2px solid var(--line);cursor:pointer}
+.room .bulb{animation:fade 2.4s ease-in-out infinite}
+.room .fish{transform-box:fill-box;animation:swim 7s ease-in-out infinite}.room .f2{animation-duration:5s;animation-direction:reverse}
+@keyframes swim{50%{transform:translateX(-26px)}}
+.roomchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.roomchips span{font-size:13px;padding:3px 11px;border-radius:999px;background:#fff0f6;border:1.5px solid var(--line);white-space:nowrap}
+.roomchips span.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.roomchips span.off{border-style:dashed;color:var(--mute)}
+.pup .aura path{transform-box:fill-box;transform-origin:center;animation:twinkle 1.8s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.25;transform:scale(.55)}}
+.tbal{display:inline-flex;align-items:center;gap:6px;font-weight:800;background:#fff7fb;border:2px solid var(--line);border-radius:999px;padding:3px 12px 3px 6px;white-space:nowrap}
+.ticon{width:26px;height:26px}
+.shop{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:center}
+.jar{width:96px;display:block}.mbox{width:104px;display:block}
+.big3{font:600 26px/1.1 Fredoka,sans-serif;margin:0 0 4px}.big3 b{color:var(--pink)}
+.odds{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.odds span{font-size:12px;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.t-common{background:#f1eaff;color:#6b4fd1}.t-rare{background:#ffe0ec;color:#c2185b}.t-ultra{background:linear-gradient(90deg,#ffd6ec,#fff2c9,#d6f3ff,#e3dcff);color:#7a3f9e}
+hr.dash{border:0;border-top:2px dashed #ffe0ec;margin:16px 0}
+.shop h3{font-size:20px;margin:0;font-weight:600}
+.owned{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.owned span{font-size:12px;padding:2px 10px;border-radius:999px;border:1.5px solid var(--line);color:var(--mute)}.owned span.on{border-color:var(--pink2);color:var(--ink);background:#fff0f6}
+.slot.shiny{border-radius:50%;background:radial-gradient(circle,#fff 0,#fff3fb 45%,transparent 70%)}
+.slot.shiny .stk,.reveal.shiny .stk{animation:holo 3s linear infinite}
+@keyframes holo{0%{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) hue-rotate(0deg) saturate(1.3)}100%{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) hue-rotate(360deg) saturate(1.3)}}
+.slot .shine{position:absolute;left:2px;top:2px;width:18px;height:18px}
+#book.holo .book{border-style:solid;border-color:transparent;background:linear-gradient(#fff7fb,#fff7fb) padding-box,linear-gradient(90deg,#ff8fc0,#ffd166,#7fd8be,#8fd3ff,#b79cff,#ff8fc0) border-box}
+.reveal{display:grid;place-items:center;min-height:150px;margin:-6px 0 6px}
+.reveal .stk{width:130px;height:130px;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.reveal .pup{width:150px;height:150px;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.reveal svg.cart{width:150px;height:150px;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.reveal .mbox{width:130px}
+.mbox.shake{animation:shake .14s ease-in-out infinite}
+@keyframes shake{25%{transform:rotate(-8deg) translateY(-3px)}75%{transform:rotate(8deg) translateY(-3px)}}
+.tierpill{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:3px 12px;margin-bottom:10px}
+.pz2{font-size:14px;color:#6b4fd1;margin:-8px 0 14px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -195,7 +233,11 @@ body.onbreak .phase{color:var(--lav)}
    <p class="note">Using Chrome instead? Click the install icon at the right end of the address bar.</p>
   </div>
   <div class="card">
-   <div class="hello"><div id="pupHome"></div><div class="bubble" id="helloTxt"></div></div>
+   <div class="cardh"><h2 id="roomH">Mochi’s room</h2><span class="note" id="roomHrs" style="margin:0"></span></div>
+   <div class="bubble top" id="helloTxt"></div>
+   <div id="pupHome"></div>
+   <p class="note" id="roomNote"></p>
+   <div class="roomchips" id="roomChips"></div>
   </div>
   <div class="card">
    <div class="two field">
@@ -232,6 +274,15 @@ body.onbreak .phase{color:var(--lav)}
   </div>
  </div>
  <div>
+  <div class="card">
+   <div class="cardh"><h2>Treat jar</h2><span class="tbal" id="tbal"></span></div>
+   <div class="shop"><div id="jarArt"></div><div><p class="big3"><b id="kibN">0</b> / 20 kibble</p><p class="note" style="margin:0" id="jarNote"></p></div></div>
+   <hr class="dash">
+   <div class="shop"><div id="boxArt"></div><div><h3>Mystery box</h3><p class="note" style="margin:2px 0 0">Costs 1 doggy treat</p>
+    <div class="odds"><span class="t-common">Golden bone 40%</span><span class="t-common">Sticker 49%</span><span class="t-rare">Exclusive 10%</span><span class="t-ultra">Shiny 1%</span></div>
+    <button class="btn" id="openBox">Open a box</button></div></div>
+   <div class="owned" id="ownedList"></div>
+  </div>
   <div class="card">
    <div class="cardh"><h2>This week</h2><button class="linkbtn" id="goalEdit">Change goal</button></div>
    <div class="week">
@@ -312,6 +363,10 @@ body.onbreak .phase{color:var(--lav)}
   <div class="chips" id="goalChips"><button class="chip" data-v="5">5h</button><button class="chip" data-v="10">10h</button><button class="chip" data-v="15">15h</button><button class="chip" data-v="20">20h</button></div>
   <button class="btn" id="goalSave">Set my goal</button></div>
 </div>
+<div class="sheet" id="boxSheet" hidden role="dialog" aria-modal="true" aria-labelledby="boxH">
+ <div class="box"><div class="reveal" id="boxStage"></div><div id="boxTier"></div><h3 id="boxH">Opening…</h3><p id="boxP"></p><p class="pz2" id="boxUnlock" hidden></p>
+  <button class="btn" id="boxDone">Yay!</button><button class="btn ghost" id="boxAgain">Open another</button></div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="art.js"></script>
@@ -326,21 +381,40 @@ const nm=()=>(cfg.name||'Mochi').trim()||'Mochi';
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
 /* mascot + outfits */
+const totalStk=()=>Object.values(store.get('mf.stickers',{})).reduce((a,b)=>a+(+b||0),0);
+const fmtH0=h=>h<1&&h>0?Math.round(h*60)+'m':(Math.round(h*10)/10)+'h';
 const PUPS=['pupHome','pupRun','pupExit','pupAway','pupDone','pupCloset','pupGoal'];
 let outfit=Object.assign({head:'bow',face:'none',neck:'none'},store.get('mf.outfit',{}));
-function renderPups(){for(const id of PUPS){const el=$(id),old=el.querySelector('.pup'),st=old?old.getAttribute('class'):'pup st-idle';el.innerHTML=ART.pup('',outfit);el.querySelector('.pup').setAttribute('class',st)}}
-renderPups();
+/* collectables state */
+const getKib=()=>Object.assign({k:0,carry:0},store.get('mf.kibble',{}));
+const getTreats=()=>+store.get('mf.treats',0)||0;
+const getOwned=()=>store.get('mf.owned',{});
+const getShiny=()=>store.get('mf.shiny',{});
+const ALLSTK=()=>ART.stickers.concat(ART.seasonal,ART.special);
+const shinyDistinct=()=>{const sh=getShiny();return Object.keys(sh).filter(k=>sh[k]>0).length};
+const shinyMet=n=>n==='all'?shinyDistinct()>=ALLSTK().length:shinyDistinct()>=n;
+const totalHours=()=>store.get('mf.history',[]).reduce((a,s)=>a+(+s.m||0),0)/60;
+function fitOk(o){if(o.box)return (getOwned()[o.id]||0)>0;if(o.shiny)return shinyMet(o.shiny);return totalStk()>=(o.need||0)}
+function pupOpts(){const o=Object.assign({},outfit,{aura:shinyMet(5)});for(const k of ['head','face','neck','fur']){const it=ART.OUTFITS.find(x=>x.id===o[k]);if(it&&!fitOk(it))o[k]=k==='head'?'bow':'none'}return o}
+function renderPups(){for(const id of PUPS){const el=$(id),old=el.querySelector('.pup'),st=old?old.getAttribute('class'):'pup st-idle';
+  if(id==='pupHome')renderRoom();else el.innerHTML=ART.pup('',pupOpts());el.querySelector('.pup').setAttribute('class',st)}}
+function renderRoom(){const hrs=totalHours(),have=new Set(ART.ROOM.filter(r=>hrs>=r.hours).map(r=>r.id));if(getOwned().teacart)have.add('teacart');
+  $('pupHome').innerHTML=ART.room(have,{pup:ART.pup('',pupOpts()),holowall:shinyMet(20),lampGlow:true});
+  $('roomH').textContent=nm()+'’s room';$('roomHrs').textContent=fmtH0(hrs)+' studied all-time';
+  const nx=ART.ROOM.find(r=>hrs<r.hours);
+  $('roomNote').textContent=nx?'Next: '+nx.name+' at '+nx.hours+'h ('+fmtH0(nx.hours-hrs)+' to go).':'Room complete! Every piece of furniture unlocked.';
+  $('roomChips').innerHTML=ART.ROOM.map(r=>'<span class="'+(have.has(r.id)?'on':'off')+'">'+esc(r.name)+(have.has(r.id)?'':' · '+r.hours+'h')+'</span>').join('')+'<span class="'+(have.has('teacart')?'on':'off')+'">Bubble tea cart'+(have.has('teacart')?'':' · box')+'</span>'}
 const pupOf=id=>$(id).querySelector('.pup');
 function mood(id,st){const p=pupOf(id);p.setAttribute('class','pup st-'+st)}
-mood('pupExit','sad');mood('pupAway','sad');mood('pupDone','happy');mood('pupGoal','happy');
-const totalStk=()=>Object.values(store.get('mf.stickers',{})).reduce((a,b)=>a+(+b||0),0);
-function renderCloset(){const tot=totalStk(),rows=[['head','Head'],['face','Face'],['neck','Neck']];
+renderPups();mood('pupExit','sad');mood('pupAway','sad');mood('pupDone','happy');mood('pupGoal','happy');
+
+function renderCloset(){const tot=totalStk(),own=getOwned(),rows=[['head','Head'],['face','Face'],['neck','Neck'],['fur','Fur']];
   $('closetH').textContent=nm()+'’s closet';
-  $('closetRows').innerHTML=rows.map(([slot,label])=>{const items=(slot==='head'?[]:[{id:'none',name:'None',need:0}]).concat(ART.OUTFITS.filter(o=>o.slot===slot));
-    return '<div class="slotrow"><span class="l">'+label+'</span><div class="chips">'+items.map(o=>{const ok=tot>=o.need;
-      return '<button class="chip'+(ok?'':' lockd')+'" data-slot="'+slot+'" data-id="'+o.id+'" aria-pressed="'+(outfit[slot]===o.id)+'"'+(ok?'':' disabled title="Unlocks at '+o.need+' stickers"')+'>'+esc(o.name)+(ok?'':' · '+o.need)+'</button>'}).join('')+'</div></div>'}).join('');
-  const nx=ART.OUTFITS.find(o=>o.need>tot);
-  $('closetNote').textContent=nx?'Next unlock: '+nx.name+' at '+nx.need+' stickers ('+(nx.need-tot)+' to go). Duplicates count.':'Everything unlocked. '+nm()+' has the full wardrobe!'}
+  $('closetRows').innerHTML=rows.map(([slot,label])=>{const items=(slot==='head'?[]:[{id:'none',name:slot==='fur'?'Classic':'None',need:0}]).concat(ART.OUTFITS.filter(o=>o.slot===slot));
+    return '<div class="slotrow"><span class="l">'+label+'</span><div class="chips">'+items.map(o=>{const ok=fitOk(o),why=o.box?'mystery box':o.shiny?(o.shiny==='all'?'all shinies':o.shiny+' shinies'):o.need+' stickers';
+      return '<button class="chip'+(ok?'':' lockd')+'" data-slot="'+slot+'" data-id="'+o.id+'" aria-pressed="'+((outfit[slot]||(slot==='fur'?'none':''))===o.id)+'"'+(ok?'':' disabled title="Unlocks with '+why+'"')+'>'+esc(o.name)+(ok?(o.box&&own[o.id]>1?' ×'+own[o.id]:''):' · '+(o.box?'box':o.shiny?(o.shiny==='all'?'all':o.shiny)+' shiny':o.need))+'</button>'}).join('')+'</div></div>'}).join('');
+  const nx=ART.OUTFITS.find(o=>o.need!=null&&o.need>tot);
+  $('closetNote').textContent=nx?'Next unlock: '+nx.name+' at '+nx.need+' stickers ('+(nx.need-tot)+' to go). Duplicates count.':'All sticker unlocks done! Exclusives come from mystery boxes, and shiny rewards from collecting shinies.'}
 $('closetRows').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||b.disabled)return;outfit[b.dataset.slot]=b.dataset.id;store.set('mf.outfit',outfit);renderPups();renderCloset();
   mood('pupCloset','happy');chime('remind');clearTimeout(renderCloset.t);renderCloset.t=setTimeout(()=>mood('pupCloset','idle'),1300)});
 const hello=()=>{$('helloTxt').textContent='Hi! I’m '+nm()+'. What are we studying today?';if($('closetH'))$('closetH').textContent=nm()+'’s closet'};hello();
@@ -515,23 +589,66 @@ function finish(done){if(!S)return;
   if(!done&&!S.paused&&isFocus()&&!S.awayAt)S.focusMs+=Math.max(0,Math.min(Date.now(),S.phaseEnd)-S.lastTick);
   const m=Math.round(S.focusMs/60000),bo=S.breakouts,goal=S.goal;stopTicker();stopAmb();unwake();exitFull();store.del('mf.active');
   const before=totalStk(),wk=weekKey(new Date()),wg=store.get('mf.goals',{})[wk],wBefore=weekMinutes(wk).min/60;
+  const sdBefore=shinyDistinct(),hBefore=totalHours();
   let won=null;if(done&&m>=10)won=award();
-  const newFits=ART.OUTFITS.filter(o=>o.need>before&&o.need<=totalStk());
+  const newFits=ART.OUTFITS.filter(o=>o.need!=null&&o.need>before&&o.need<=totalStk()).map(o=>o.name).concat(ART.SHINY_REWARDS.filter(r=>!(r.n==='all'?sdBefore>=ALLSTK().length:sdBefore>=r.n)&&shinyMet(r.n)).map(r=>r.name));
+  const kb=getKib();kb.carry+=m;let kGain=Math.floor(kb.carry/25);kb.carry%=25;if(done)kGain++;kb.k+=kGain;let tGain=0;while(kb.k>=20){kb.k-=20;tGain++}
+  store.set('mf.kibble',kb);if(tGain)store.set('mf.treats',getTreats()+tGain);
   if(m>=1){const h=store.get('mf.history',[]);h.push({d:dayKey(new Date()),m,b:bo,g:goal,s:S.subject||'',at:Date.now(),e:done?0:1});store.set('mf.history',h.slice(-500))}
   const hitGoal=wg&&wBefore<wg&&wBefore+m/60>=wg;
+  const newRoom=ART.ROOM.filter(r=>hBefore<r.hours&&totalHours()>=r.hours).map(r=>r.name);
   S=null;document.title='pink_exe';document.body.classList.remove('onbreak','running');$('run').hidden=true;$('home').hidden=false;
   for(const id of ['exitSheet','awaySheet'])$(id).hidden=true;
   mood('pupDone',done?'happy':'idle');$('doneH').textContent=done?'We did it!':'Session ended early';
   $('doneP').textContent=fmtMin(m)+' focused'+(goal?' on '+goal:'')+'. '+(bo?bo+' break-out'+(bo>1?'s':'')+'.':'Zero break-outs!');
-  const pz=$('prize');if(won){pz.innerHTML=won.svg+'<div><b>'+(won.dup?'Another ':'New sticker: ')+esc(won.name)+'!</b><br><span class="note" style="margin:0">Added to your sticker book</span>'+(newFits.length?'<div class="unlock">Unlocked for '+esc(nm())+': '+esc(newFits.map(o=>o.name).join(', '))+'. Check the closet!</div>':'')+'</div>';pz.hidden=false}
+  const pz=$('prize');if(won){pz.classList.toggle('shinyp',!!won.shiny);pz.innerHTML='<div class="reveal'+(won.shiny?' shiny':'')+'" style="min-height:0;margin:0">'+won.svg.replace('class="stk"','class="stk" style="width:72px;height:72px"')+'</div><div><b>'+(won.shiny?'SHINY '+esc(won.name)+'!!':(won.dup?'Another ':'New sticker: ')+esc(won.name)+'!')+'</b><br><span class="note" style="margin:0">'+(won.shiny?'A holographic one. 1 in 10 luck!':'Added to your sticker book')+'</span>'+(newFits.length?'<div class="unlock">Unlocked for '+esc(nm())+': '+esc(newFits.join(', '))+'. Check the closet!</div>':'')+'</div>';pz.hidden=false}
   else{pz.hidden=true}
   if(hitGoal)$('doneP').textContent+=' And you just hit your weekly goal of '+fmtH(wg)+'!';
   if(!done&&m<10)$('doneP').textContent+=' Finish a full session to earn a sticker.';
+  $('doneP').textContent+=' +'+kGain+' kibble'+(tGain?'. Jar full: +'+tGain+' doggy treat'+(tGain>1?'s':'')+' for the shop!':' ('+(20-kb.k)+' to go until a doggy treat).');
+  if(newRoom.length)$('doneP').textContent+=' New in '+nm()+'’s room: '+newRoom.join(', ')+'!';
   if(done){chime('done');notify('Session complete!',fmtMin(m)+' focused. Come get your sticker from '+nm()+'.')}$('doneSheet').hidden=false;$('doneBtn').focus();renderStats()}
 
 /* stickers */
 function award(){const got=store.get('mf.stickers',{}),se=ART.seasonNow(),seas=ART.seasonal.filter(x=>x.season===se.id),un=seas.concat(ART.stickers).filter(x=>!got[x.id]),s=un.length?un[0]:pick(ART.stickers.concat(seas));
-  const dup=!!got[s.id];got[s.id]=(got[s.id]||0)+1;store.set('mf.stickers',got);return Object.assign({dup},s)}
+  const dup=!!got[s.id];got[s.id]=(got[s.id]||0)+1;store.set('mf.stickers',got);
+  let shiny=false;if(Math.random()<.1){const sh=getShiny();sh[s.id]=(sh[s.id]||0)+1;store.set('mf.shiny',sh);shiny=true}
+  return Object.assign({dup,shiny},s)}
+
+/* treat shop: mystery boxes */
+function rollBox(){const got=store.get('mf.stickers',{}),se=ART.seasonNow(),pool=ART.stickers.concat(ART.seasonal.filter(x=>x.season===se.id)),r=Math.random();let res;
+  if(r<.01){const it=pick(pool.concat(ART.special)),sh=getShiny();sh[it.id]=(sh[it.id]||0)+1;store.set('mf.shiny',sh);got[it.id]=(got[it.id]||0)+1;res={kind:'shiny',it,tier:'Ultra rare',count:sh[it.id]}}
+  else if(r<.11){const it=pick(ART.EXCLUSIVES),own=getOwned();own[it.id]=(own[it.id]||0)+1;store.set('mf.owned',own);res={kind:'excl',it,tier:'Rare',count:own[it.id]}}
+  else if(r<.51){const it=ART.special[0];got[it.id]=(got[it.id]||0)+1;res={kind:'sticker',it,tier:'Common',count:got[it.id]}}
+  else{const it=pick(pool);got[it.id]=(got[it.id]||0)+1;res={kind:'sticker',it,tier:'Common',count:got[it.id]}}
+  store.set('mf.stickers',got);return res}
+let boxBusy=false;
+function openBox(){if(boxBusy)return;const t=getTreats();
+  if(t<1){toast('No doggy treats yet','Fill the jar to earn one: '+(20-getKib().k)+' kibble to go.');return}
+  store.set('mf.treats',t-1);const stB=totalStk(),sdB=shinyDistinct();const res=rollBox();boxBusy=true;
+  $('boxStage').innerHTML=ART.mbox().replace('class="mbox"','class="mbox shake"');$('boxTier').innerHTML='';$('boxH').textContent='Opening…';$('boxP').textContent='';$('boxUnlock').hidden=true;
+  $('boxDone').hidden=true;$('boxAgain').hidden=true;$('boxSheet').hidden=false;chime('remind');renderShop();
+  setTimeout(()=>{boxBusy=false;const it=res.it;let art='';
+    if(res.kind==='excl'&&it.kind==='outfit'){const ot=ART.OUTFITS.find(o=>o.id===it.id),o=pupOpts();o[ot.slot]=it.id;art=ART.pup('',o).replace('st-idle','st-happy')}
+    else if(res.kind==='excl')art='<svg class="cart" viewBox="455 178 90 92">'+ART.teacartSvg+'</svg>';
+    else art=it.svg;
+    $('boxStage').className='reveal'+(res.kind==='shiny'?' shiny':'');$('boxStage').innerHTML=art;
+    $('boxTier').innerHTML='<span class="tierpill '+(res.kind==='shiny'?'t-ultra':res.kind==='excl'?'t-rare':'t-common')+'">'+res.tier+'</span>';
+    $('boxH').textContent=res.kind==='shiny'?'SHINY '+it.name+'!!':it.name+'!';
+    $('boxP').textContent=(res.kind==='excl'?(it.kind==='room'?'It\u2019s in '+nm()+'\u2019s room now.':'Exclusive outfit. Put it on '+nm()+' from the closet.'):res.kind==='shiny'?'A holographic sticker. Only a 1% chance!':'Added to your sticker book.')+(res.count>1?' You have \u00d7'+res.count+' now.':'');
+    const un=ART.OUTFITS.filter(o=>o.need!=null&&o.need>stB&&o.need<=totalStk()).map(o=>o.name).concat(ART.SHINY_REWARDS.filter(r=>!(r.n==='all'?sdB>=ALLSTK().length:sdB>=r.n)&&shinyMet(r.n)).map(r=>r.name));
+    if(un.length){$('boxUnlock').textContent='Also unlocked: '+un.join(', ')+'!';$('boxUnlock').hidden=false}
+    chime(res.kind==='sticker'?'remind':'done');$('boxDone').hidden=false;$('boxAgain').hidden=getTreats()<1;$('boxAgain').textContent='Open another ('+getTreats()+' left)';
+    renderPups();renderStats();$('boxDone').focus()},1300)}
+function renderShop(){const kb=getKib(),t=getTreats(),own=getOwned();
+  $('jarArt').innerHTML=ART.jar(kb.k);$('boxArt').innerHTML=ART.mbox();$('kibN').textContent=kb.k;
+  $('tbal').innerHTML=ART.treatIcon()+'<span>'+t+' doggy treat'+(t===1?'':'s')+'</span>';
+  const needMin=Math.max(0,(20-kb.k)*25-kb.carry);
+  $('jarNote').textContent='1 kibble per 25 min of focus, +1 for finishing a session. Next doggy treat in about '+fmtH0(needMin/60)+' of focus.';
+  $('openBox').textContent=t>0?'Open a box':'Earn a doggy treat first';
+  $('ownedList').innerHTML='<span class="note" style="margin:0 4px 0 0;border:0;padding:2px 0">Exclusives:</span>'+ART.EXCLUSIVES.map(e=>'<span class="'+(own[e.id]?'on':'')+'">'+esc(e.name)+(own[e.id]>1?' \u00d7'+own[e.id]:own[e.id]?'':' · ?')+'</span>').join('')}
+$('openBox').onclick=openBox;$('boxAgain').onclick=openBox;
+$('boxDone').onclick=()=>{$('boxSheet').hidden=true};
 
 /* exit flow: Exit, are you sure, hold 3 seconds */
 let holdT=null,holdStart=0,holdRaf=0;
@@ -581,11 +698,16 @@ function renderStats(){const h=store.get('mf.history',[]),by={},today=new Date()
   $('bars').innerHTML=days.map(x=>'<div class="bar"><span>'+esc(x.l)+'</span><span class="t"><i style="width:'+(x.m/mx*100).toFixed(1)+'%"></i></span><span class="v">'+esc(fmtMin(x.m))+'</span></div>').join('');
   const rec=h.slice(-5).reverse();
   $('recent').innerHTML=rec.length?rec.map(s=>'<li><span>'+(s.s?'<span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:'+subjColor(s.s)+'"></span>'+esc(s.s)+' · ':'')+esc(s.g||'Deep work')+(s.e?' (ended early)':'')+'</span><span>'+esc(fmtMin(s.m))+(s.b?' · '+esc(s.b)+' out':'')+' · '+esc(new Date(s.at).toLocaleDateString(undefined,{month:'short',day:'numeric'}))+'</span></li>').join(''):'<li><span class="note" style="margin:0">No sessions yet. Your first one shows up here.</span></li>';
-  const got=store.get('mf.stickers',{}),all=ART.stickers.concat(ART.seasonal),cur=ART.seasonNow();$('stkN').textContent=all.filter(s=>got[s.id]).length+'/'+all.length;
-  const slot=(s,tip)=>got[s.id]?'<div class="slot" title="'+esc(s.name)+'">'+s.svg+(got[s.id]>1?'<b>×'+got[s.id]+'</b>':'')+'</div>':'<div class="slot locked" title="'+esc(tip)+'"><span class="q">?</span></div>';
-  $('book').innerHTML='<div class="bookh"><span>Everyday</span><span>'+ART.stickers.filter(s=>got[s.id]).length+'/'+ART.stickers.length+'</span></div><div class="book">'+ART.stickers.map(s=>slot(s,'Not earned yet')).join('')+'</div>'
+  const got=store.get('mf.stickers',{}),sh=getShiny(),all=ALLSTK(),cur=ART.seasonNow(),sd=shinyDistinct();$('stkN').textContent=all.filter(s=>got[s.id]).length+'/'+all.length;
+  const STAR='<svg class="shine" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l2.2 6.3L18.5 9.5 12.2 11.7 10 18 7.8 11.7 1.5 9.5 7.8 7.3Z" fill="#ffd166" stroke="#fff" stroke-width="1.5"/></svg>';
+  const slot=(s,tip)=>got[s.id]?'<div class="slot'+(sh[s.id]?' shiny':'')+'" title="'+esc(s.name)+(sh[s.id]?' (shiny)':'')+'">'+s.svg+(sh[s.id]?STAR:'')+(got[s.id]>1?'<b>\u00d7'+got[s.id]+'</b>':'')+'</div>':'<div class="slot locked" title="'+esc(tip)+'"><span class="q">?</span></div>';
+  const nr=ART.SHINY_REWARDS.find(r=>!shinyMet(r.n));
+  $('book').classList.toggle('holo',sd>=1);
+  $('book').innerHTML='<div class="bookh"><span>Shinies '+sd+'/'+all.length+'</span><span>'+(nr?'Next: '+esc(nr.name)+' at '+(nr.n==='all'?'all':nr.n):'All shiny rewards unlocked!')+'</span></div>'
+    +'<div class="bookh"><span>Special</span><span>Mystery box</span></div><div class="book">'+ART.special.map(s=>slot(s,'Find it in a mystery box')).join('')+'</div>'
+    +'<div class="bookh"><span>Everyday</span><span>'+ART.stickers.filter(s=>got[s.id]).length+'/'+ART.stickers.length+'</span></div><div class="book">'+ART.stickers.map(s=>slot(s,'Not earned yet')).join('')+'</div>'
     +'<div class="seasons">'+ART.SEASONS.map(se=>'<div><div class="bookh"><span>'+se.name+(se.id===cur.id?'<span class="now">Now</span>':'')+'</span><span>'+se.label+'</span></div><div class="book">'+ART.seasonal.filter(s=>s.season===se.id).map(s=>slot(s,se.id===cur.id?'Earn it this season':'Comes back '+se.label)).join('')+'</div></div>').join('')+'</div>';
-  renderCloset();renderWeek()}
+  renderCloset();renderWeek();renderShop();renderRoom();$('pupHome').querySelector('.pup').setAttribute('class','pup st-idle')}
 renderSubjects();buildDeco();renderStats();
 
 /* resume a session if the window was closed mid-session */
