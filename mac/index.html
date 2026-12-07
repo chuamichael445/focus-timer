@@ -217,6 +217,14 @@ hr.dash{border:0;border-top:2px dashed #ffe0ec;margin:16px 0}
 @keyframes shake{25%{transform:rotate(-8deg) translateY(-3px)}75%{transform:rotate(8deg) translateY(-3px)}}
 .tierpill{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:3px 12px;margin-bottom:10px}
 .pz2{font-size:14px;color:#6b4fd1;margin:-8px 0 14px}
+.bkrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.bkrow .btn{min-height:48px;font-size:17px}
+label.btn{display:inline-flex;align-items:center;justify-content:center}
+.nag{background:#fff8e1;border-color:#ffe08a;box-shadow:0 6px 0 #ffe9a8;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.nag p{margin:0}.nag .btn{min-height:46px;font-size:16px}
+.bksum{background:#fff7fb;border:2px dashed var(--line);border-radius:16px;padding:10px 14px;margin:0 0 16px;text-align:left;font-size:15px}
+.bksum div{display:flex;justify-content:space-between;gap:10px}.bksum b{font-variant-numeric:tabular-nums}
+.bkerr{color:#c2185b;font-size:14px;margin:8px 0 0}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -227,6 +235,7 @@ hr.dash{border:0;border-top:2px dashed #ffe0ec;margin:16px 0}
 <header><h1>pink_exe</h1><p>Study sessions with a tiny fluffy coach</p></header>
 <div class="grid">
  <div>
+  <div class="card nag" id="bkNag" hidden><p id="bkNagTxt"></p><button class="btn" id="bkNagBtn">Save backup</button></div>
   <div class="card install" id="installCard" hidden>
    <h2>Put me in your Dock</h2>
    <ol><li>Open this page in <b>Safari</b> (macOS Sonoma or later).</li><li>Menu bar: <b>File → Add to Dock…</b> → Add.</li><li>Open pink_exe from the Dock. It gets its own window and works offline.</li></ol>
@@ -271,6 +280,12 @@ hr.dash{border:0;border-top:2px dashed #ffe0ec;margin:16px 0}
    <h2 id="closetH">Mochi’s closet</h2>
    <div class="closet"><div id="pupCloset"></div><div id="closetRows"></div></div>
    <p class="note" id="closetNote"></p>
+  </div>
+  <div class="card">
+   <h2>Backup</h2>
+   <p class="note" style="margin:0" id="bkNote"></p>
+   <div class="bkrow"><button class="btn" id="bkSave">Save backup file</button><label class="btn ghost" for="bkFile">Restore from file</label><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+   <p class="bkerr" id="bkErr" hidden></p>
   </div>
  </div>
  <div>
@@ -366,6 +381,11 @@ hr.dash{border:0;border-top:2px dashed #ffe0ec;margin:16px 0}
 <div class="sheet" id="boxSheet" hidden role="dialog" aria-modal="true" aria-labelledby="boxH">
  <div class="box"><div class="reveal" id="boxStage"></div><div id="boxTier"></div><h3 id="boxH">Opening…</h3><p id="boxP"></p><p class="pz2" id="boxUnlock" hidden></p>
   <button class="btn" id="boxDone">Yay!</button><button class="btn ghost" id="boxAgain">Open another</button></div>
+</div>
+<div class="sheet" id="bkSheet" hidden role="dialog" aria-modal="true" aria-labelledby="bkH">
+ <div class="box"><h3 id="bkH">Restore this backup?</h3><p>This replaces everything pink_exe has saved right now with the backup below.</p>
+  <div class="bksum" id="bkSum"></div>
+  <button class="btn" id="bkGo">Restore backup</button><button class="btn ghost" id="bkCancel">Cancel</button></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -708,7 +728,40 @@ function renderStats(){const h=store.get('mf.history',[]),by={},today=new Date()
     +'<div class="bookh"><span>Everyday</span><span>'+ART.stickers.filter(s=>got[s.id]).length+'/'+ART.stickers.length+'</span></div><div class="book">'+ART.stickers.map(s=>slot(s,'Not earned yet')).join('')+'</div>'
     +'<div class="seasons">'+ART.SEASONS.map(se=>'<div><div class="bookh"><span>'+se.name+(se.id===cur.id?'<span class="now">Now</span>':'')+'</span><span>'+se.label+'</span></div><div class="book">'+ART.seasonal.filter(s=>s.season===se.id).map(s=>slot(s,se.id===cur.id?'Earn it this season':'Comes back '+se.label)).join('')+'</div></div>').join('')+'</div>';
   renderCloset();renderWeek();renderShop();renderRoom();$('pupHome').querySelector('.pup').setAttribute('class','pup st-idle')}
-renderSubjects();buildDeco();renderStats();
+/* backup: save everything to a file on this Mac, restore from it later */
+const BK_KEYS=()=>{const ks=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('mf.')&&k!=='mf.active')ks.push(k)}}catch(e){}return ks.sort()};
+const dayStr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function saveBackup(){const data={};for(const k of BK_KEYS()){if(k!=='mf.lastBackup')data[k]=localStorage.getItem(k)}
+  const now=new Date(),blob=new Blob([JSON.stringify({app:'pink_exe',version:1,savedAt:now.toISOString(),data},null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pink_exe-backup-'+dayStr(now)+'.json';document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+  store.set('mf.lastBackup',Date.now());renderBackup();toast('Backup saved','Look for '+a.download+' in your Downloads folder.')}
+function summarize(d){const g=k=>{try{return JSON.parse(d[k]||'null')}catch(e){return null}};
+  const h=g('mf.history')||[],st=g('mf.stickers')||{},sh=g('mf.shiny')||{};
+  return {hours:h.reduce((a,x)=>a+(+x.m||0),0)/60,sessions:h.length,stickers:Object.values(st).reduce((a,b)=>a+(+b||0),0),shinies:Object.keys(sh).filter(k=>sh[k]>0).length,treats:+g('mf.treats')||0}}
+function renderBackup(){const last=+store.get('mf.lastBackup',0),has=store.get('mf.history',[]).length>0;
+  const ago=last?Math.floor((Date.now()-last)/864e5):null;
+  $('bkNote').textContent=(last?'Last backup: '+(ago===0?'today':ago===1?'yesterday':ago+' days ago')+'. ':'No backup yet. ')+'Your progress lives in Safari’s website data on this Mac. A backup file keeps it safe if that ever gets cleared, and lets you move it to another Mac.';
+  const nag=has&&(!last||ago>=7);$('bkNag').hidden=!nag;
+  if(nag)$('bkNagTxt').textContent=last?'It’s been '+ago+' days since your last backup. Save one so '+nm()+'’s stickers and room are safe.':'Back up your progress so '+nm()+'’s stickers, treats and room are safe if Safari’s data gets cleared.'}
+let pendingRestore=null;
+$('bkSave').onclick=saveBackup;$('bkNagBtn').onclick=saveBackup;
+$('bkFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';$('bkErr').hidden=true;if(!f)return;
+  const bad=m=>{$('bkErr').textContent=m;$('bkErr').hidden=false};
+  if(f.size>5e6){bad('That file is too big to be a pink_exe backup.');return}
+  const r=new FileReader();r.onload=()=>{let o;try{o=JSON.parse(r.result)}catch(err){bad('That file isn’t a pink_exe backup.');return}
+    if(!o||o.app!=='pink_exe'||!o.data||typeof o.data!=='object'){bad('That file isn’t a pink_exe backup.');return}
+    const data={};for(const [k,v] of Object.entries(o.data)){if(typeof k==='string'&&k.startsWith('mf.')&&typeof v==='string')data[k]=v}
+    const sm=summarize(data),when=new Date(o.savedAt);pendingRestore=data;
+    $('bkSum').innerHTML='';const rows=[['Saved',isNaN(when)?'Unknown':when.toLocaleString()],['Study time',fmtH0(sm.hours)+' over '+sm.sessions+' session'+(sm.sessions===1?'':'s')],['Stickers',String(sm.stickers)],['Shinies',String(sm.shinies)],['Doggy treats',String(sm.treats)]];
+    for(const [a,b] of rows){const d=document.createElement('div'),x=document.createElement('span'),y=document.createElement('b');x.textContent=a;y.textContent=b;d.append(x,y);$('bkSum').append(d)}
+    $('bkSheet').hidden=false;$('bkGo').focus()};
+  r.onerror=()=>bad('Couldn’t read that file.');r.readAsText(f)});
+$('bkCancel').onclick=()=>{pendingRestore=null;$('bkSheet').hidden=true};
+$('bkGo').onclick=()=>{if(!pendingRestore)return;try{for(const k of BK_KEYS())localStorage.removeItem(k);for(const [k,v] of Object.entries(pendingRestore))localStorage.setItem(k,v);localStorage.setItem('mf.lastBackup',JSON.stringify(Date.now()))}catch(e){$('bkSheet').hidden=true;toast('Restore failed','Your browser blocked saving.');return}
+  location.reload()};
+
+renderSubjects();buildDeco();renderStats();renderBackup();
 
 /* resume a session if the window was closed mid-session */
 const saved=store.get('mf.active',null);
