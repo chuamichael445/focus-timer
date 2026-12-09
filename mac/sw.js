@@ -1,5 +1,5 @@
 // Offline support for pink_exe (Mac). Page: network-first so updates arrive. Files and fonts: cache-first.
-const CACHE = 'focus-mac-v5';
+const CACHE = 'focus-mac-v6';
 const FILES = ['./', './index.html', './art.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

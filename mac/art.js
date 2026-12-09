@@ -19,6 +19,7 @@ window.ART = (() => {
   HEAD.beret = `<g transform="rotate(-12 100 40)"><ellipse cx="100" cy="44" rx="34" ry="13" fill="#ff4f7b"/><ellipse cx="100" cy="40" rx="30" ry="10" fill="#ff6b8f"/><g fill="#ffe08a"><ellipse cx="86" cy="40" rx="1.6" ry="2.4"/><ellipse cx="100" cy="37" rx="1.6" ry="2.4"/><ellipse cx="114" cy="41" rx="1.6" ry="2.4"/><ellipse cx="93" cy="46" rx="1.6" ry="2.4"/><ellipse cx="108" cy="47" rx="1.6" ry="2.4"/></g><path d="M100 30c-2-6 2-9 6-10" stroke="#3fa86f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M104 22c6-3 10 0 10 3-5 2-8 0-10-3Z" fill="#59c98c"/></g>`;
   HEAD.bunny = `<path d="M62 60Q100 30 138 60" fill="none" stroke="#ff8fc0" stroke-width="6" stroke-linecap="round"/><g transform="rotate(-14 78 46)"><ellipse cx="78" cy="18" rx="11" ry="30" fill="#fff"/><ellipse cx="78" cy="20" rx="5.5" ry="22" fill="#ffc2da"/></g><g transform="rotate(14 122 46)"><ellipse cx="122" cy="18" rx="11" ry="30" fill="#fff"/><ellipse cx="122" cy="20" rx="5.5" ry="22" fill="#ffc2da"/></g>`;
   HEAD.rainbow = `<defs><linearGradient id="rbw" x1="0" x2="1"><stop offset="0" stop-color="#ff6b8f"/><stop offset=".25" stop-color="#ffd166"/><stop offset=".5" stop-color="#7fd8be"/><stop offset=".75" stop-color="#8fd3ff"/><stop offset="1" stop-color="#b79cff"/></linearGradient></defs>` + bowSvg('url(#rbw)', '#b79cff');
+  HEAD.nightcap = `<path d="M58 56Q90 0 150 38Q120 52 58 56Z" fill="#7a6ad6"/><path d="M58 56q46-12 92-18" stroke="#efe3ff" stroke-width="8" stroke-linecap="round"/><path d="M92 30l3 3M112 26l3 3M126 36l3 3" stroke="#b9a8ff" stroke-width="3" stroke-linecap="round"/><circle cx="158" cy="40" r="10" fill="#efe3ff"/>`;
   const FACE = {
     none: '',
     glasses: `<g class="acc-face" fill="#ffffff" fill-opacity=".18" stroke="${INK}" stroke-width="3"><circle cx="78" cy="100" r="15"/><circle cx="122" cy="100" r="15"/></g><path d="M93 98q7-5 14 0M63 97l-9-4M137 97l9-4" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`,
@@ -53,21 +54,22 @@ window.ART = (() => {
   const pupBase = (cls = '', o = {}) => `
 <svg class="pup st-idle ${cls}" viewBox="0 0 200 200" role="img" aria-label="Shih Tzu study buddy">
  <g class="body">
-  <path d="M54 66C20 72 14 128 26 160c9 22 36 20 41-2 5-28 7-66-13-92Z" fill="#d79f63"/>
-  <path d="M146 66c34 6 40 62 28 94-9 22-36 20-41-2-5-28-7-66 13-92Z" fill="#d79f63"/>
-  <g fill="none" stroke="#bf8448" stroke-width="2.5" stroke-linecap="round" opacity=".7">
+  <path d="M54 66C20 72 14 128 26 160c9 22 36 20 41-2 5-28 7-66-13-92Z" fill="#4b4649"/>
+  <path d="M146 66c34 6 40 62 28 94-9 22-36 20-41-2-5-28-7-66 13-92Z" fill="#4b4649"/>
+  <g fill="none" stroke="#77706f" stroke-width="2.5" stroke-linecap="round" opacity=".7">
    <path d="M38 96c-4 18-4 36 2 52"/><path d="M50 104c-2 16 0 32 4 46"/>
    <path d="M162 96c4 18 4 36-2 52"/><path d="M150 104c2 16 0 32-4 46"/>
   </g>
-  <g fill="#fff4e6">
+  <g fill="#fbf8f6">
    <ellipse cx="100" cy="106" rx="58" ry="55"/>
    <circle cx="70" cy="62" r="17"/><circle cx="100" cy="55" r="19"/><circle cx="130" cy="62" r="17"/>
    <circle cx="50" cy="90" r="12"/><circle cx="150" cy="90" r="12"/>
   </g>
-  <path d="M90 46c-4-14 24-14 20 0Z" fill="#fff4e6"/>
+  <path d="M90 46c-4-14 24-14 20 0Z" fill="#fbf8f6"/>
+  <path d="M74 66q26-16 52 0q-26 10-52 0Z" fill="#d9d0cf" opacity=".55"/>
   ${HEAD[o.head] ?? HEAD.bow}
-  <ellipse cx="76" cy="99" rx="21" ry="18" fill="#ebc28f"/>
-  <ellipse cx="124" cy="99" rx="21" ry="18" fill="#ebc28f"/>
+  <ellipse cx="76" cy="99" rx="21" ry="18" fill="#d9d0cf"/>
+  <ellipse cx="124" cy="99" rx="21" ry="18" fill="#d9d0cf"/>
   <g class="eo">
    <circle cx="78" cy="100" r="10" fill="${INK}"/><circle cx="122" cy="100" r="10" fill="${INK}"/>
    <circle cx="81.5" cy="96" r="3.6" fill="#fff"/><circle cx="125.5" cy="96" r="3.6" fill="#fff"/>
@@ -89,7 +91,7 @@ window.ART = (() => {
   <ellipse cx="62" cy="121" rx="10" ry="6" fill="#ff9cc4" opacity=".75"/>
   <ellipse cx="138" cy="121" rx="10" ry="6" fill="#ff9cc4" opacity=".75"/>
   <ellipse cx="100" cy="127" rx="27" ry="19" fill="#fffaf3"/>
-  <g fill="none" stroke="#ead2b4" stroke-width="2" stroke-linecap="round">
+  <g fill="none" stroke="#e2dada" stroke-width="2" stroke-linecap="round">
    <path d="M80 128c-6 2-10 6-12 11"/><path d="M120 128c6 2 10 6 12 11"/>
   </g>
   <path d="M91 115q9-6 18 0-2 9-9 10-7-1-9-10Z" fill="${INK}"/>
@@ -100,10 +102,10 @@ window.ART = (() => {
   <g class="pen">
    <g transform="rotate(-28 140 160)"><rect x="135" y="128" width="10" height="44" rx="2" fill="#ffd166"/><rect x="135" y="128" width="10" height="7" rx="2" fill="#ff8fc0"/><path d="M135 172h10l-5 10Z" fill="#f7d8b0"/><path d="M138.5 179h3l-1.5 3Z" fill="${INK}"/></g>
   </g>
-  <g fill="#fff4e6" stroke="#f0d9bd" stroke-width="2">
+  <g fill="#fbf8f6" stroke="#e6e0dc" stroke-width="2">
    <ellipse cx="76" cy="168" rx="17" ry="12"/><ellipse cx="124" cy="168" rx="17" ry="12"/>
   </g>
-  <g stroke="#e6c9a6" stroke-width="2" stroke-linecap="round"><path d="M70 172v-5M76 173v-5M82 172v-5M118 172v-5M124 173v-5M130 172v-5"/></g>
+  <g stroke="#dcd4d0" stroke-width="2" stroke-linecap="round"><path d="M70 172v-5M76 173v-5M82 172v-5M118 172v-5M124 173v-5M130 172v-5"/></g>
   ${NECK[o.neck] || ''}
  </g>
  <g class="zz" fill="#a98bff" font-family="Fredoka,system-ui,sans-serif" font-weight="600">
@@ -120,7 +122,7 @@ window.ART = (() => {
   const pup = (cls = '', o = {}) => {
     let out = pupBase(cls, o);
     if (o.aura) out = out.replace('</svg>', AURA + '</svg>');
-    if (o.fur === 'gold') out = out.split('#d79f63').join('#efb43a').split('#bf8448').join('#d4952a').split('#fff4e6').join('#fff3cc').split('#ebc28f').join('#ffd166');
+    if (o.fur === 'gold') out = out.split('#4b4649').join('#efb43a').split('#77706f').join('#d4952a').split('#fbf8f6').join('#fff3cc').split('#d9d0cf').join('#ffd166');
     return out;
   };
 
@@ -179,10 +181,10 @@ window.ART = (() => {
   ];
   const SHINY_REWARDS = [
     { n: 1, id: 'frame', name: 'Holo sticker-book frame' },
-    { n: 5, id: 'aura', name: 'Sparkle aura around Mochi' },
+    { n: 5, id: 'aura', name: 'Sparkle aura' },
     { n: 10, id: 'rainbow', name: 'Rainbow bow' },
     { n: 20, id: 'holowall', name: 'Holo room wallpaper' },
-    { n: 'all', id: 'gold', name: 'Golden Mochi fur' },
+    { n: 'all', id: 'gold', name: 'Golden fur' },
   ];
   // Mochi's room: unlocked by total study hours
   const ROOM = [
@@ -210,7 +212,7 @@ window.ART = (() => {
   const room = (have, o = {}) => {
     const h = id => have.has(id);
     const wall = o.holowall ? 'url(#holoWall)' : '#ffe6f0';
-    let g = `<svg class="room" viewBox="0 0 600 300" role="img" aria-label="Mochi's room"><defs><pattern id="rdots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="2" fill="#ffd1e3"/></pattern><linearGradient id="holoWall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd6ec"/><stop offset=".3" stop-color="#e3dcff"/><stop offset=".55" stop-color="#d6f3ff"/><stop offset=".8" stop-color="#fff2c9"/><stop offset="1" stop-color="#ffd6ec"/></linearGradient></defs>
+    let g = `<svg class="room" viewBox="0 0 600 300" role="img" aria-label="Study room"><defs><pattern id="rdots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="2" fill="#ffd1e3"/></pattern><linearGradient id="holoWall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd6ec"/><stop offset=".3" stop-color="#e3dcff"/><stop offset=".55" stop-color="#d6f3ff"/><stop offset=".8" stop-color="#fff2c9"/><stop offset="1" stop-color="#ffd6ec"/></linearGradient></defs>
 <rect width="600" height="210" fill="${wall}"/><rect width="600" height="210" fill="url(#rdots)" opacity="${o.holowall ? .5 : 1}"/>`;
     if (h('stars')) g += `<rect width="600" height="58" fill="#4a3a78"/><path d="M0 58q300 18 600 0" fill="#4a3a78"/><circle cx="548" cy="26" r="13" fill="#fff3c4"/><circle cx="554" cy="22" r="11" fill="#4a3a78"/>` + [[40,18],[96,34],[150,14],[210,30],[268,12],[330,36],[390,16],[446,30],[500,12],[120,48],[360,50],[250,46]].map(([x,y],i)=>`<path d="M${x} ${y-5}l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4Z" fill="${i%3?'#fff':'#ffd166'}"/>`).join('');
     g += `<rect y="200" width="600" height="100" fill="#f6d5c0"/><path d="M0 232h600M0 266h600M120 200v32M300 232v34M480 200v32M60 266v34M420 266v34" stroke="#ecc3aa" stroke-width="2"/><rect y="196" width="600" height="7" fill="#ffd1e3"/>`;
@@ -235,5 +237,5 @@ window.ART = (() => {
   };
   const mbox = () => `<svg class="mbox" viewBox="0 0 120 120" aria-hidden="true"><rect x="18" y="52" width="84" height="58" rx="8" fill="#ff8fc0"/><rect x="12" y="38" width="96" height="20" rx="6" fill="#ff5fa2"/><rect x="52" y="38" width="16" height="72" fill="#ffd166"/><path d="M60 38c-10-18-30-18-28-6 2 8 18 8 28 6Zm0 0c10-18 30-18 28-6-2 8-18 8-28 6Z" fill="#ffd166" stroke="#f0b72f" stroke-width="2"/><text x="35" y="94" font-family="Fredoka,system-ui,sans-serif" font-size="30" font-weight="700" fill="#fff">?</text><text x="76" y="94" font-family="Fredoka,system-ui,sans-serif" font-size="30" font-weight="700" fill="#fff">?</text><path d="M104 22l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="#ffd166"/><path d="M14 18l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5Z" fill="#b79cff"/></svg>`;
   const treatIcon = () => `<svg class="ticon" viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(-25 20 20)"><rect x="9" y="16" width="22" height="8" rx="4" fill="#c98a4f"/><circle cx="9" cy="15" r="5" fill="#c98a4f"/><circle cx="9" cy="25" r="5" fill="#c98a4f"/><circle cx="31" cy="15" r="5" fill="#c98a4f"/><circle cx="31" cy="25" r="5" fill="#c98a4f"/><rect x="11" y="18" width="16" height="2.4" rx="1.2" fill="#e6b783"/></g></svg>`;
-  return { teacartSvg, pup, stickers, seasonal, special, SEASONS, seasonNow, OUTFITS, SHINY_REWARDS, ROOM, EXCLUSIVES, room, jar, mbox, treatIcon, deco };
+  return { PARTS: { head: HEAD, face: FACE, neck: NECK }, teacartSvg, pup, stickers, seasonal, special, SEASONS, seasonNow, OUTFITS, SHINY_REWARDS, ROOM, EXCLUSIVES, room, jar, mbox, treatIcon, deco };
 })();
