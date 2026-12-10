@@ -54,20 +54,22 @@ window.ART = (() => {
   const pupBase = (cls = '', o = {}) => `
 <svg class="pup st-idle ${cls}" viewBox="0 0 200 200" role="img" aria-label="Shih Tzu study buddy">
  <g class="body">
-  <path d="M150 164c-6-14 2-34 16-44 10-7 22-6 24 2 3 10-6 16-12 24-6 9-8 16-14 20-6 3-12 4-14-2Z" fill="#FFFBF6" stroke="#E8DACD" stroke-width="2"/>
-  <path d="M168 128c6-4 14-4 16 0" fill="none" stroke="#F1E7DC" stroke-width="3" stroke-linecap="round"/>
-  <ellipse cx="100" cy="160" rx="46" ry="26" fill="#FFFBF6" stroke="#E8DACD" stroke-width="2"/>
-  <ellipse cx="44" cy="112" rx="19" ry="37" transform="rotate(13 44 112)" fill="#4E4441"/>
-  <ellipse cx="156" cy="112" rx="19" ry="37" transform="rotate(-13 156 112)" fill="#4E4441"/>
-  <ellipse cx="100" cy="104" rx="60" ry="55" fill="#FFFBF6" stroke="#E8DACD" stroke-width="2"/>
-  <ellipse cx="67" cy="85" rx="21" ry="24" transform="rotate(12 67 85)" fill="#C2BAB3"/>
-  <ellipse cx="133" cy="85" rx="21" ry="24" transform="rotate(-12 133 85)" fill="#C2BAB3"/>
-  <ellipse cx="100" cy="72" rx="17" ry="26" fill="#FFFBF6"/>
-  <path d="M96 51c1-9 9-12 15-8-5 1-7 4-6 8" fill="none" stroke="#F1E7DC" stroke-width="3" stroke-linecap="round"/>
+  <path d="M54 66C20 72 14 128 26 160c9 22 36 20 41-2 5-28 7-66-13-92Z" fill="#4b4649"/>
+  <path d="M146 66c34 6 40 62 28 94-9 22-36 20-41-2-5-28-7-66 13-92Z" fill="#4b4649"/>
+  <g fill="none" stroke="#77706f" stroke-width="2.5" stroke-linecap="round" opacity=".7">
+   <path d="M38 96c-4 18-4 36 2 52"/><path d="M50 104c-2 16 0 32 4 46"/>
+   <path d="M162 96c4 18 4 36-2 52"/><path d="M150 104c2 16 0 32-4 46"/>
+  </g>
+  <g fill="#fbf8f6">
+   <ellipse cx="100" cy="106" rx="58" ry="55"/>
+   <circle cx="70" cy="62" r="17"/><circle cx="100" cy="55" r="19"/><circle cx="130" cy="62" r="17"/>
+   <circle cx="50" cy="90" r="12"/><circle cx="150" cy="90" r="12"/>
+  </g>
+  <path d="M90 46c-4-14 24-14 20 0Z" fill="#fbf8f6"/>
+  <path d="M74 66q26-16 52 0q-26 10-52 0Z" fill="#d9d0cf" opacity=".55"/>
   ${HEAD[o.head] ?? HEAD.bow}
-  <ellipse cx="78" cy="101" rx="21" ry="17" fill="#E7C49E"/>
-  <ellipse cx="122" cy="101" rx="21" ry="17" fill="#E7C49E"/>
-  <ellipse cx="100" cy="104" rx="8" ry="14" fill="#FFFBF6"/>
+  <ellipse cx="76" cy="99" rx="21" ry="18" fill="#d9d0cf"/>
+  <ellipse cx="124" cy="99" rx="21" ry="18" fill="#d9d0cf"/>
   <g class="eo">
    <circle cx="78" cy="100" r="10" fill="${INK}"/><circle cx="122" cy="100" r="10" fill="${INK}"/>
    <circle cx="81.5" cy="96" r="3.6" fill="#fff"/><circle cx="125.5" cy="96" r="3.6" fill="#fff"/>
@@ -86,10 +88,12 @@ window.ART = (() => {
    <path class="tear" d="M70 112c4 7 5 11 1 13-4 1-6-3-1-13Z" fill="#8fd3ff"/>
   </g>
   ${FACE[o.face] || ''}
-  <ellipse cx="60" cy="121" rx="10" ry="6" fill="#ff9cc4" opacity=".7"/>
-  <ellipse cx="140" cy="121" rx="10" ry="6" fill="#ff9cc4" opacity=".7"/>
-  <ellipse cx="100" cy="127" rx="27" ry="19" fill="#FFFBF6"/>
-  <ellipse cx="100" cy="142" rx="12" ry="4.5" fill="#F1E7DC"/>
+  <ellipse cx="62" cy="121" rx="10" ry="6" fill="#ff9cc4" opacity=".75"/>
+  <ellipse cx="138" cy="121" rx="10" ry="6" fill="#ff9cc4" opacity=".75"/>
+  <ellipse cx="100" cy="127" rx="27" ry="19" fill="#fffaf3"/>
+  <g fill="none" stroke="#e2dada" stroke-width="2" stroke-linecap="round">
+   <path d="M80 128c-6 2-10 6-12 11"/><path d="M120 128c6 2 10 6 12 11"/>
+  </g>
   <path d="M91 115q9-6 18 0-2 9-9 10-7-1-9-10Z" fill="${INK}"/>
   <ellipse cx="96" cy="115" rx="3" ry="1.6" fill="#fff" opacity=".6"/>
   <path class="ms" d="M89 131q5.5 6 11 0 5.5 6 11 0" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
@@ -98,13 +102,10 @@ window.ART = (() => {
   <g class="pen">
    <g transform="rotate(-28 140 160)"><rect x="135" y="128" width="10" height="44" rx="2" fill="#ffd166"/><rect x="135" y="128" width="10" height="7" rx="2" fill="#ff8fc0"/><path d="M135 172h10l-5 10Z" fill="#f7d8b0"/><path d="M138.5 179h3l-1.5 3Z" fill="${INK}"/></g>
   </g>
-  <path d="M68 151q32 18 64 0" fill="none" stroke="#D2434C" stroke-width="7" stroke-linecap="round"/>
-  <circle cx="100" cy="161" r="2.6" fill="#AEB3B9"/>
-  <path d="M93 166.5a2.6 2.6 0 1 1 2.5-2h9a2.6 2.6 0 1 1 2.5 2v5a2.6 2.6 0 1 1-2.5 2h-9a2.6 2.6 0 1 1-2.5-2Z" fill="#C9CED4" stroke="#9AA0A7" stroke-width=".8"/>
-  <g fill="#FFFBF6" stroke="#E8DACD" stroke-width="2">
-   <ellipse cx="74" cy="172" rx="17" ry="12"/><ellipse cx="126" cy="172" rx="17" ry="12"/>
+  <g fill="#fbf8f6" stroke="#e6e0dc" stroke-width="2">
+   <ellipse cx="76" cy="168" rx="17" ry="12"/><ellipse cx="124" cy="168" rx="17" ry="12"/>
   </g>
-  <g stroke="#E8DACD" stroke-width="2" stroke-linecap="round"><path d="M70 177v-5M78 177v-5M122 177v-5M130 177v-5"/></g>
+  <g stroke="#dcd4d0" stroke-width="2" stroke-linecap="round"><path d="M70 172v-5M76 173v-5M82 172v-5M118 172v-5M124 173v-5M130 172v-5"/></g>
   ${NECK[o.neck] || ''}
  </g>
  <g class="zz" fill="#a98bff" font-family="Fredoka,system-ui,sans-serif" font-weight="600">
@@ -121,7 +122,7 @@ window.ART = (() => {
   const pup = (cls = '', o = {}) => {
     let out = pupBase(cls, o);
     if (o.aura) out = out.replace('</svg>', AURA + '</svg>');
-    if (o.fur === 'gold') out = out.split('#4E4441').join('#d4952a').split('#C2BAB3').join('#f2c35a').split('#E7C49E').join('#ffd166').split('#FFFBF6').join('#fff3cc').split('#E8DACD').join('#efc96f').split('#F1E7DC').join('#f6dc8e');
+    if (o.fur === 'gold') out = out.split('#4b4649').join('#efb43a').split('#77706f').join('#d4952a').split('#fbf8f6').join('#fff3cc').split('#d9d0cf').join('#ffd166');
     return out;
   };
 
@@ -198,12 +199,12 @@ window.ART = (() => {
     { id: 'garland', name: 'Heart garland', hours: 10 },
     { id: 'shelf', name: 'Bookshelf', hours: 15 },
     { id: 'plant', name: 'Potted plant', hours: 20 },
-    { id: 'window', name: 'Window and curtains', hours: 30 },
-    { id: 'lights', name: 'Fairy lights', hours: 40 },
-    { id: 'bed', name: 'Tiny bed', hours: 55 },
-    { id: 'record', name: 'Record player', hours: 70 },
-    { id: 'tank', name: 'Aquarium', hours: 90 },
-    { id: 'stars', name: 'Starry ceiling', hours: 120 },
+    { id: 'window', name: 'Window and curtains', hours: 26 },
+    { id: 'lights', name: 'Fairy lights', hours: 32 },
+    { id: 'bed', name: 'Tiny bed', hours: 38 },
+    { id: 'record', name: 'Record player', hours: 44 },
+    { id: 'tank', name: 'Aquarium', hours: 50 },
+    { id: 'stars', name: 'Starry ceiling', hours: 56 },
   ];
   const EXCLUSIVES = [
     { id: 'beret', name: 'Strawberry beret', kind: 'outfit' },
